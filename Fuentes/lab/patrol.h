@@ -27,10 +27,10 @@ static void releaseOne(int i){
     lab.rows[i].on=after.on;
     lab.rows[i].changes=after.changes;
     if(after.reset==REVIEW||after.reset==UNCHECKED){
-        showNotification(LOG "Revisa la luz de la patrulla. No se confirmó su estado.");
+        notify("Revisa la luz de la patrulla. No se confirmó su estado.");
         note(&lab,"Comprueba la luz. No se confirmó su estado.");
     }else note(&lab,"Control liberado. %d grupos activos.",outputs());
-    info("Soltar %08X | %s",map[i].id,resetText[after.reset]);
+    info("Soltar %08X | %s",map[i].id,tr(resetText[after.reset]));
 }
 static void releaseAll(void){
     for(int i=0;i<N;i++)if(lab.output[i].kind)releaseOne(i);
@@ -75,7 +75,7 @@ static void watchOutputs(uint64_t now,bool profile){
         if(conflict || (!ok && (t->matches || now-t->start>=650))){
             releaseOne(i);
             note(&lab,"Control interrumpido. Revisa el canal o usa 6LS.");
-            if(!visible && !profile)showNotification(LOG "Un control de luz dejó de responder.");
+            if(!visible && !profile)notify("Un control de luz dejó de responder.");
         }else if(ok && !t->matches){
             t->matches=1;
             note(&lab,"Activo por lectura. Ctrl + Fin libera todo.");
@@ -98,8 +98,8 @@ static void autoStop(const char *why){
     if(ran){
         lab.route=ROUTE_PART;
         if(!save())return;
-        note(&lab,"Parcial guardado. %s",why);
-        showNotification(LOG "Se guardó un recorrido parcial.");
+        note(&lab,"Parcial guardado. %s",tr(why));
+        notify("Se guardó un recorrido parcial.");
     }else note(&lab,"Automático desactivado.");
 }
 static void armFleet(uint64_t now){
@@ -157,7 +157,7 @@ static void autoRun(uint64_t now){
         r->seen=lab.savedMark;
         r->automatic=r->test==CANCELLED?HALTED:DONE;
         if(r->automatic==DONE)lab.tested++;
-        info("Automático %08X | %s | %s",map[i].id,testText[r->test],resetText[r->reset]);
+        info("Automático %08X | %s | %s",map[i].id,tr(testText[r->test]),tr(resetText[r->reset]));
         if(r->reset==REVIEW || r->reset==UNCHECKED || r->test==CANCELLED || lab.lock){
             autoStop("Revisa el último canal.");return;
         }
@@ -188,11 +188,11 @@ static void autoRun(uint64_t now){
     if(save()){
         if(!lab.tested){
             note(&lab,"Sin grupos para probar. Se guardó el diagnóstico.");
-            showNotification(LOG "Ningún grupo disponible para probar. Revisa el informe.");
+            notify("Ningún grupo disponible para probar. Revisa el informe.");
             return;
         }
         note(&lab,"Guardado. %d probados. Pasa a otra patrulla.",lab.tested);
-        showNotification(LOG "Informe automático guardado. Puedes cambiar de patrulla.");
+        notify("Informe automático guardado. Puedes cambiar de patrulla.");
     }else fleet=false;
     info("Fin automático %d probados de %d",lab.tested,N);
 }

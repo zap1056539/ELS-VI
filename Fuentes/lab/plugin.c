@@ -44,8 +44,13 @@ static char message[128],json[24576];
 static void info(const char *fmt,...){
     char line[450]=LOG;
     va_list ap; va_start(ap,fmt);
-    vsnprintf(line+sizeof(LOG)-1,sizeof(line)-sizeof(LOG)+1,fmt,ap);va_end(ap);
+    vsnprintf(line+sizeof(LOG)-1,sizeof(line)-sizeof(LOG)+1,tr(fmt),ap);va_end(ap);
     logLine(line);
+}
+static void notify(const char *text){
+    char line[220];
+    snprintf(line,sizeof line,LOG "%s",tr(text));
+    showNotification(line);
 }
 static void modules(char *out){
     *out=0;
@@ -69,6 +74,22 @@ static bool guarded(void){
         GetFileAttributesW(ROOT L"\\vodka.exe")==INVALID_FILE_ATTRIBUTES&&
         GetFileAttributesW(ROOT L"\\vodka-launcher.exe")==INVALID_FILE_ATTRIBUTES&&
         GetFileAttributesW(ROOT L"\\vodka-native.exe")==INVALID_FILE_ATTRIBUTES;
+}
+// The Windows display language applies unless ELSVI\Language.txt holds a code.
+static void loadLanguage(void){
+    language=langFromWindows(GetUserDefaultUILanguage());
+    if(!guarded()||!dirOK(DATA,false))return;
+    HANDLE f=CreateFileW(DATA L"\\Language.txt",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,NULL);
+    if(f==INVALID_HANDLE_VALUE)return;
+    char code[2];DWORD got=0;
+    BY_HANDLE_FILE_INFORMATION file;
+    if(GetFileType(f)==FILE_TYPE_DISK && GetFileInformationByHandle(f,&file) &&
+       !(file.dwFileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)) &&
+       ReadFile(f,code,sizeof code,&got,NULL) && got==sizeof code){
+        int chosen=langFromCode(code);
+        if(chosen>=0)language=chosen;
+    }
+    CloseHandle(f);
 }
 // Un informe nuevo por captura. CREATE_NEW evita sobrescribir informes, enlaces o archivos ajenos.
 static bool save(void){
@@ -95,12 +116,13 @@ static bool save(void){
             break;
         }
     }
-    info("Informe %s | modelo %016llX | %d / %d",done?"guardado":"no guardado",(unsigned long long)lab.model,detected(&lab),N);
+    info("Informe %s | modelo %016llX | %d / %d",tr(done?"guardado":"no guardado"),(unsigned long long)lab.model,detected(&lab),N);
     if(done){lab.dirty=false;note(&lab,"Informe guardado en ELSVI / Informes.");}
-    else{note(&lab,"No se pudo escribir el informe en Tequila.");showNotification(LOG "No se pudo guardar el informe. Revisa los permisos de la carpeta.");}
+    else{note(&lab,"No se pudo escribir el informe en Tequila.");notify("No se pudo guardar el informe. Revisa los permisos de la carpeta.");}
     return done;
 }
 #else
+static void loadLanguage(void){}
 static bool save(void){
     if(report(&lab,"2027-01-01T15:00:00",json,sizeof json)<0)return false;
     saves++;lab.dirty=false;return true;
@@ -111,8 +133,8 @@ static void finish(bool cancel){
     int idx=lab.trial.pos;
     stopTest(&lab,&bus,cancel);
     Reading a=lab.rows[idx];
-    info("%08X | %s | %s",map[idx].id,testText[a.test],resetText[a.reset]);
-    if(a.reset==REVIEW||a.reset==UNCHECKED)showNotification(LOG "Revisa las luces de la unidad. No se confirmó el estado anterior.");
+    info("%08X | %s | %s",map[idx].id,tr(testText[a.test]),tr(resetText[a.reset]));
+    if(a.reset==REVIEW||a.reset==UNCHECKED)notify("Revisa las luces de la unidad. No se confirmó el estado anterior.");
 }
 #include "patrol.h"
 #include "presets.h"
@@ -156,12 +178,13 @@ static void inputs(bool *hits){
 }
 static void configure(void){
     configured=true;
+    loadLanguage();
     build=getGameVersion();hook=getHookVersion();
     memset(avail,0,sizeof avail);
     usable=build==BUILD_TARGET && discover();
-    if(build!=BUILD_TARGET)snprintf(message,sizeof message,"Versión %u sin validar. Se requiere 1.0.2.1.",(unsigned)build);
-    else if(!usable)strcpy(message,"Faltan funciones para identificar al conductor.");
-    else strcpy(message,"Siéntate al volante de una patrulla.");
+    if(build!=BUILD_TARGET)snprintf(message,sizeof message,tr("Versión %u sin validar. Se requiere 1.0.2.1."),(unsigned)build);
+    else if(!usable)strcpy(message,tr("Faltan funciones para identificar al conductor."));
+    else strcpy(message,tr("Siéntate al volante de una patrulla."));
     info("1.3.1 | juego %u | puente 0x%06X | detectar %d, leer %d, grupo %d, modo %d",
          (unsigned)build,(unsigned)hook,avail[HAVE],avail[ON],canForce(),canMode());
 }
@@ -172,7 +195,7 @@ static void box(float u,float y,float width,float h,uint32_t color){
     drawRect(X(u),.051f+y,width*ratio,h,color);
 }
 static void tx(float u,float y,float size,uint32_t color,int align,const char *s){
-    drawText(s,X(u),.051f+y,size,color,align);
+    drawText(tr(s),X(u),.051f+y,size,color,align);
 }
 #define WHITE 0xF1F7FAFFu
 #define STEEL 0xA3B7C8FFu
@@ -194,9 +217,9 @@ static void render(uint64_t now){
     box(.026f,.022f,.006f,.022f,MINT);
     tx(.044f,.017f,.022f,WHITE,0,"ELS VI");
     if(lab.sweeping)snprintf(line,sizeof line,"AUTO   %02d / %d",lab.next,N);
-    else if(linked())snprintf(line,sizeof line,"Q   /   %s",linkedChoice()?presetName[linkedChoice()]:"Extras");
-    else if(preset.selected)snprintf(line,sizeof line,"%s    /    %d",presetName[preset.selected],outputs());
-    else if(outputs())snprintf(line,sizeof line,"EN USO   %d",outputs());
+    else if(linked())snprintf(line,sizeof line,"Q   /   %s",tr(linkedChoice()?presetName[linkedChoice()]:"Extras"));
+    else if(preset.selected)snprintf(line,sizeof line,"%s    /    %d",tr(presetName[preset.selected]),outputs());
+    else if(outputs())snprintf(line,sizeof line,tr("EN USO   %d"),outputs());
     else strcpy(line,active?"PRUEBA ACTIVA":fleet?"AUTO  ·  FLOTA":"LABORATORIO   1.3.1");
     tx(.507f,.021f,.014f,active?AMBER:MINT,2,line);
     if(!ready){
@@ -205,7 +228,7 @@ static void render(uint64_t now){
         tx(.018f,.162f,.0145f,MINT,0,fleet?"Retroceso   Detener automático":"Ctrl + F8   Cerrar");
         return;
     }
-    snprintf(line,sizeof line,"UNIDAD   %016llX",(unsigned long long)lab.model);
+    snprintf(line,sizeof line,tr("UNIDAD   %016llX"),(unsigned long long)lab.model);
     tx(.018f,.061f,.0153f,STEEL,0,line);
     if(!isfinite(lastSpeed)||lastSpeed<0)strcpy(line,"SIN VELOCIDAD");
     else if(stable(&lab,now))strcpy(line,"DETENIDA");
@@ -214,10 +237,10 @@ static void render(uint64_t now){
     tx(.507f,.061f,.0153f,stable(&lab,now)?MINT:AMBER,2,line);
     int base=(lab.cursor/PAGE)*PAGE;
     box(0,.094f,WIDTH,.035f,INK);
-    snprintf(line,sizeof line,"CANALES   %d / %d",detected(&lab),N);
+    snprintf(line,sizeof line,tr("CANALES   %d / %d"),detected(&lab),N);
     tx(.018f,.102f,.014f,STEEL,0,line);
     tx(.344f,.102f,.014f,STEEL,2,"ESTADO");
-    snprintf(line,sizeof line,"VISUAL    %d/3",base/PAGE+1);
+    snprintf(line,sizeof line,tr("VISUAL    %d/3"),base/PAGE+1);
     tx(.507f,.102f,.014f,STEEL,2,line);
     for(int j=0;j<PAGE && base+j<N;j++){
         int i=base+j;Reading r=lab.rows[i];
@@ -233,22 +256,22 @@ static void render(uint64_t now){
     }
     int idx=lab.cursor;Reading r=lab.rows[idx];
     box(.006f,.451f,.513f,.104f,INK);
-    snprintf(line,sizeof line,"0x%08X   /   %u cambios   /   %s",map[idx].id,r.changes,
-        idx==OFF_STATE?"Solo lectura":idx>=AUXILIARY||idx==4?"Experimental":idx<PATTERNS?"Torreta":"Vehículo");
+    snprintf(line,sizeof line,tr("0x%08X   /   %u cambios   /   %s"),map[idx].id,r.changes,
+        tr(idx==OFF_STATE?"Solo lectura":idx>=AUXILIARY||idx==4?"Experimental":idx<PATTERNS?"Torreta":"Vehículo"));
     tx(.018f,.461f,.015f,STEEL,0,line);
     if(active){
         double remaining=(double)HOLD_MS-(double)(now-lab.trial.start);
         if(remaining<0)remaining=0;
-        snprintf(line,sizeof line,"%s   %.1f s      Retroceso para cancelar",lab.trial.kind==MODE?"Cambio de patrón":lab.trial.want?"Encendiendo":"Apagando",remaining/1000.);
+        snprintf(line,sizeof line,tr("%s   %.1f s      Retroceso para cancelar"),tr(lab.trial.kind==MODE?"Cambio de patrón":lab.trial.want?"Encendiendo":"Apagando"),remaining/1000.);
         tx(.018f,.496f,.017f,AMBER,0,line);
         box(.018f,.537f,.488f,.004f,0x335264FF);
         if(remaining>0)box(.018f,.537f,.488f*(float)(remaining/HOLD_MS),.004f,AMBER);
     }else{
         tx(.018f,.49f,strlen(lab.status)>58?.0124f:.0146f,lab.lock?AMBER:WHITE,0,lab.status);
-        if(linked())snprintf(line,sizeof line,"Enlace   /   %s   /   Num 0 para liberar",useText[lab.use[idx]]);
+        if(linked())snprintf(line,sizeof line,tr("Enlace   /   %s   /   Num 0 para liberar"),tr(useText[lab.use[idx]]));
         else if(lab.output[idx].kind)strcpy(line,"Ctrl + Enter para liberar este grupo.");
-        else if(r.automatic!=WAITING && r.automatic!=DONE)snprintf(line,sizeof line,"Automático   /   %s",actions[r.automatic]);
-        else snprintf(line,sizeof line,"%s    /    %s",testText[r.test],r.reset?resetText[r.reset]:"Observa la patrulla");
+        else if(r.automatic!=WAITING && r.automatic!=DONE)snprintf(line,sizeof line,tr("Automático   /   %s"),tr(actions[r.automatic]));
+        else snprintf(line,sizeof line,"%s    /    %s",tr(testText[r.test]),tr(r.reset?resetText[r.reset]:"Observa la patrulla"));
         tx(.018f,.518f,.0146f,r.reset==REVIEW?AMBER:MINT,0,line);
     }
     tx(.018f,.571f,.015f,MINT,0,"Ctrl + Inicio   Automático       Retroceso   Detener");
@@ -258,8 +281,8 @@ static void render(uint64_t now){
     box(.006f,.703f,.513f,.069f,INK);
     tx(.018f,.713f,.0153f,MINT,0,"Q   6LS       Num 1 a 4   Perfiles       Num /   Ayuda");
     if(linked())strcpy(line,"Num 0   Soltar       Num *   Enlace automático");
-    else if(preset.selected)snprintf(line,sizeof line,"%s   /   %d informes previos   /   %s",presetName[preset.selected],
-        preset.history.count,preset.announced?"En uso":"Preparando");
+    else if(preset.selected)snprintf(line,sizeof line,tr("%s   /   %d informes previos   /   %s"),tr(presetName[preset.selected]),
+        preset.history.count,tr(preset.announced?"En uso":"Preparando"));
     else strcpy(line,"Respuesta     ·     Tránsito     ·     Escena     ·     Refuerzo");
     tx(.018f,.742f,.0143f,STEEL,0,line);
     if(lab.sweeping){
@@ -338,7 +361,7 @@ static void loop(uint64_t now){
         blockGameKey(hot?VK_F8:VK_F9);
         if(visible && heldLights){
             visible=false;fleet=false;
-            showNotification(LOG "Control en uso. Ctrl + Fin para liberar las luces.");
+            notify("Control en uso. Ctrl + Fin para liberar las luces.");
             return;
         }
         if(visible){switchInput(false);return;}
@@ -375,7 +398,7 @@ static void loop(uint64_t now){
         if(heldLights){
             if(edge(VK_END)&&control){
                 blockGameKey(VK_END);switchInput(false);
-                showNotification(LOG "Se soltaron los controles del laboratorio.");return;
+                notify("Se soltaron los controles del laboratorio.");return;
             }
             if(ls.active)return;
             if(now>=nextCar)observe(now);
@@ -444,8 +467,8 @@ static void loop(uint64_t now){
         else{
             testTick(&lab,&bus,now,true);
             if(!lab.trial.kind){
-                Reading a=lab.rows[i];info("%08X | %s | %s",map[i].id,testText[a.test],resetText[a.reset]);
-                if(a.reset==REVIEW||a.reset==UNCHECKED)showNotification(LOG "Revisa el estado de las luces.");
+                Reading a=lab.rows[i];info("%08X | %s | %s",map[i].id,tr(testText[a.test]),tr(resetText[a.reset]));
+                if(a.reset==REVIEW||a.reset==UNCHECKED)notify("Revisa el estado de las luces.");
             }
         }
     }else if(hits[VK_RETURN]&&control){
@@ -469,8 +492,9 @@ static void loop(uint64_t now){
 #ifndef LL_TEST
 static void run(void){
     scriptWait(1000);
+    loadLanguage();
     info("1.3.1 iniciado | Ctrl + F8 | juego %u | ViceHook %06X",(unsigned)getGameVersion(),(unsigned)getHookVersion());
-    showNotification(LOG "Enlace con la torreta listo. Q de 6LS · Num / para ayuda.");
+    notify("Enlace con la torreta listo. Q de 6LS · Num / para ayuda.");
     for(;;){loop(GetTickCount64());scriptWait(0);}
 }
 BOOL WINAPI DllMain(HINSTANCE mod,DWORD reason,LPVOID unused){

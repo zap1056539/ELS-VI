@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es-419">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Comparar informes · ELS VI 1.3.1</title>
+<title>Compare reports · ELS VI 1.3.1</title>
 <style>
 :root{--bg:#091321;--panel:#101f32;--raised:#14283e;--border:#294058;--ink:#f1f6fb;--soft:#b6c8db;--accent:#70e9c1;--dim:#95aec6;--warn:#ffd18f;--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}
@@ -22,6 +22,8 @@ button:disabled{opacity:.6;cursor:wait}
 .primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--accent);color:#09251e;border-color:transparent;font-weight:700}
 .primary:hover{background:#98f5d6;border-color:transparent}
 .wrap{max-width:1250px;width:92%;margin:auto}
+#language{padding:7px 10px;font-size:13px}
+.right{display:flex;align-items:center;gap:16px}
 header{border-bottom:1px solid var(--border)}
 header .wrap,.brand,.local,.bar,.tools,.row,.name{display:flex;align-items:center;gap:12px}
 header .wrap,.bar,.tools,.row,.name{justify-content:space-between}
@@ -131,67 +133,262 @@ th small,.info,.count{font-size:12px}
 <body>
 <header><div class="wrap">
 <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 28h28M7 24h22l-2-10a4 4 0 0 0-4-3H13a4 4 0 0 0-4 3zM18 2v4M5 6l3 3M31 6l-3 3M2 16h3M31 16h3M14 16l-1 4"/></svg>ELS VI <span>TEQUILA · 1.3.1</span></div>
-<div class="local"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>Solo en tu equipo</div>
+<div class="right"><div class="local"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>Stays on your computer</div><select id="language" aria-label="Language"></select></div>
 </div></header>
 <main class="wrap">
 <input id="files" type="file" multiple accept=".json,application/json" hidden>
 <div class="bar">
-<div><h1 id="title">Comparar informes de luces</h1><p id="subtitle">Revisa qué canales detectó el juego y qué cambios viste en cada vehículo.</p></div>
-<div id="actions" hidden><button id="save" class="primary"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg>Guardar para compartir</button><button id="add">Agregar informes</button><button id="clear">Limpiar vista</button></div>
+<div><h1 id="title">Compare light reports</h1><p id="subtitle">See which channels the game detected and which changes you saw on each vehicle.</p></div>
+<div id="actions" hidden><button id="save" class="primary"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg>Save to share</button><button id="add">Add reports</button><button id="clear">Clear view</button></div>
 </div>
 <p id="saved" role="status"></p>
 <div id="issues" role="alert"></div>
 <section id="drop" aria-labelledby="openTitle">
 <svg width="52" height="52" viewBox="0 0 48 48" class="document" aria-hidden="true"><path d="M11 4h17l9 9v28a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM27 4v11h10M15 23h15M15 29h15M15 35h9"/></svg>
-<h2 id="openTitle">Arrastra aquí tus archivos JSON</h2>
-<p>Abre informes individuales o agrupados de ELS VI y versiones anteriores. Puedes comparar hasta 50 escaneos y guardarlos juntos para compartirlos.</p>
-<button id="choose" class="primary"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H3z"/></svg>Seleccionar informes</button>
-<small>Los archivos se leen en este navegador y se conservan intactos.</small>
+<h2 id="openTitle">Drag your JSON files here</h2>
+<p>Open single or grouped reports from ELS VI and earlier versions. You can compare up to 50 scans and save them together to share.</p>
+<button id="choose" class="primary"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H3z"/></svg>Choose reports</button>
+<small>Files are read in this browser and are never changed.</small>
 </section>
-<section id="results" aria-label="Resultados" hidden>
-<p id="example" hidden>Ejemplo simulado · Sin datos reales del juego</p>
+<section id="results" aria-label="Results" hidden>
+<p id="example" hidden>Simulated example · No real game data</p>
 <div class="tools">
-<input id="search" type="search" placeholder="Buscar por canal o ID" aria-label="Buscar por canal o ID">
-<select id="filter" aria-label="Filtrar canales">
-<option value="all">Todos los canales</option>
-<option id="differences" value="diff">Solo diferencias</option>
-<option value="visible">Con cambio visible</option>
-<option value="verified">Con lectura confirmada</option>
-<option value="pending">Por verificar visualmente</option>
-<option value="review">Restauración por revisar</option>
+<input id="search" type="search" placeholder="Search by channel or ID" aria-label="Search by channel or ID">
+<select id="filter" aria-label="Filter channels">
+<option value="all">All channels</option>
+<option id="differences" value="diff">Differences only</option>
+<option value="visible">With a visible change</option>
+<option value="verified">With a confirmed reading</option>
+<option value="pending">Visual check pending</option>
+<option value="review">Restore needs checking</option>
 </select>
-<select id="usage" aria-label="Filtrar por uso con el último perfil" hidden>
-<option value="all">Cualquier uso del perfil</option>
-<option value="involved">Incluidos en el perfil</option>
-<optgroup label="Uso con el último perfil">
-<option>Solicitado</option>
-<option>Respondió</option>
-<option>Sin respuesta</option>
-<option>Ya encendida</option>
-<option>Interrumpido</option>
-<option>Sin solicitar</option>
+<select id="usage" aria-label="Filter by use with the last profile" hidden>
+<option value="all">Any profile use</option>
+<option value="involved">Included in the profile</option>
+<optgroup label="Use with the last profile">
+<option value="Solicitado">Requested</option>
+<option value="Respondió">Responded</option>
+<option value="Sin respuesta">No response</option>
+<option value="Ya encendida">Already on</option>
+<option value="Interrumpido">Interrupted</option>
+<option value="Sin solicitar">Not requested</option>
 </optgroup>
 </select>
 <p id="summary" role="status" aria-live="polite"></p>
 </div>
-<p id="hint" hidden>Desplaza la tabla hacia los lados para ver todos los informes.</p>
-<div class="frame" id="frame" tabindex="0" role="region" aria-label="Tabla desplazable de informes">
-<table id="table"><caption class="sr">Canales de luz por modelo y fecha</caption><thead id="head"></thead><tbody id="body"></tbody></table>
-<p id="empty" hidden>Ningún canal coincide. Revisa la búsqueda y los filtros.</p>
+<p id="hint" hidden>Scroll the table sideways to see all reports.</p>
+<div class="frame" id="frame" tabindex="0" role="region" aria-label="Scrollable report table">
+<table id="table"><caption class="sr">Light channels by model and date</caption><thead id="head"></thead><tbody id="body"></tbody></table>
+<p id="empty" hidden>No channel matches. Check the search and filters.</p>
 </div>
 </section>
-<section class="help" aria-labelledby="guide"><h2 id="guide">Cómo interpretar los resultados</h2>
+<section class="help" aria-labelledby="guide"><h2 id="guide">How to read the results</h2>
 <div class="notes">
-<article><h3>Detección y estado</h3><p>«Disponible» indica si el juego reconoció el canal. «Encendido» muestra el estado al escanear. «Transiciones» cuenta cambios de estado durante el muestreo. Los destellos de los LED pueden seguir otro ritmo.</p></article>
-<article><h3>Uso con el perfil</h3><p>El último perfil solicitado indica qué elegiste. «Respondió» significa que el juego registró la orden. «Ya encendida» indica que la luz estaba activa. Los informes anteriores a la versión 1.2 omiten estos datos.</p></article>
-<article><h3>Prueba de lectura</h3><p>«Lectura confirmada» indica que el juego devolvió el estado esperado durante la prueba. La luz podría seguir sin verse en el vehículo.</p></article>
-<article><h3>Revisión visual</h3><p>«Visible» y «Sin cambio» son observaciones de quien realizó la prueba. «Pendiente» indica que todavía falta esa revisión.</p></article>
+<article><h3>Detection and state</h3><p>“Available” shows whether the game recognized the channel. “On” is the state during the scan. “Transitions” counts state changes while sampling. The LEDs may flash at a different rate.</p></article>
+<article><h3>Use with the profile</h3><p>The last requested profile shows what you chose. “Responded” means the game registered the command. “Already on” means the light was active. Reports from before version 1.2 do not include this data.</p></article>
+<article><h3>Reading test</h3><p>“Reading confirmed” means the game returned the expected state during the test. The light may still not be visible on the vehicle.</p></article>
+<article><h3>Visual check</h3><p>“Visible” and “No change” are observations by the person who ran the test. “Pending” means that check is still missing.</p></article>
 </div>
 </section>
 </main>
-<div id="curtain" hidden>Suelta aquí tus informes JSON</div>
+<div id="curtain" hidden>Drop your JSON reports here</div>
+<script type="application/json" id="texts">{
+"Compare reports · ELS VI 1.3.1":{"es": "Comparar informes · ELS VI 1.3.1", "de": "Berichte vergleichen · ELS VI 1.3.1", "fr": "Comparer les rapports · ELS VI 1.3.1", "pt": "Comparar relatórios · ELS VI 1.3.1"},
+"Language":{"es": "Idioma", "de": "Sprache", "fr": "Langue", "pt": "Idioma"},
+"Stays on your computer":{"es": "Solo en tu equipo", "de": "Bleibt auf deinem PC", "fr": "Reste sur votre PC", "pt": "Somente no seu computador"},
+"Compare light reports":{"es": "Comparar informes de luces", "de": "Lichtberichte vergleichen", "fr": "Comparer les rapports de feux", "pt": "Comparar relatórios de luzes"},
+"See which channels the game detected and which changes you saw on each vehicle.":{"es": "Revisa qué canales detectó el juego y qué cambios viste en cada vehículo.", "de": "Sieh nach, welche Kanäle das Spiel erkannt hat und welche Änderungen du am Fahrzeug gesehen hast.", "fr": "Voyez quels canaux le jeu a détectés et quels changements vous avez vus sur chaque véhicule.", "pt": "Veja quais canais o jogo detectou e quais mudanças você viu em cada veículo."},
+"Save to share":{"es": "Guardar para compartir", "de": "Zum Teilen speichern", "fr": "Enregistrer pour partager", "pt": "Salvar para compartilhar"},
+"Add reports":{"es": "Agregar informes", "de": "Berichte hinzufügen", "fr": "Ajouter des rapports", "pt": "Adicionar relatórios"},
+"Clear view":{"es": "Limpiar vista", "de": "Ansicht leeren", "fr": "Vider la vue", "pt": "Limpar visualização"},
+"Drag your JSON files here":{"es": "Arrastra aquí tus archivos JSON", "de": "Ziehe deine JSON-Dateien hierher", "fr": "Déposez vos fichiers JSON ici", "pt": "Arraste seus arquivos JSON para cá"},
+"Open single or grouped reports from ELS VI and earlier versions. You can compare up to 50 scans and save them together to share.":{"es": "Abre informes individuales o agrupados de ELS VI y versiones anteriores. Puedes comparar hasta 50 escaneos y guardarlos juntos para compartirlos.", "de": "Öffne einzelne oder gebündelte Berichte von ELS VI und früheren Versionen. Du kannst bis zu 50 Scans vergleichen und gemeinsam speichern.", "fr": "Ouvrez des rapports seuls ou groupés d'ELS VI et des versions antérieures. Comparez jusqu'à 50 analyses et enregistrez-les ensemble.", "pt": "Abra relatórios individuais ou agrupados do ELS VI e de versões anteriores. Compare até 50 varreduras e salve-as juntas."},
+"Choose reports":{"es": "Seleccionar informes", "de": "Berichte auswählen", "fr": "Choisir des rapports", "pt": "Selecionar relatórios"},
+"Files are read in this browser and are never changed.":{"es": "Los archivos se leen en este navegador y se conservan intactos.", "de": "Die Dateien werden nur in diesem Browser gelesen und nicht verändert.", "fr": "Les fichiers sont lus dans ce navigateur et restent intacts.", "pt": "Os arquivos são lidos neste navegador e permanecem intactos."},
+"Results":{"es": "Resultados", "de": "Ergebnisse", "fr": "Résultats", "pt": "Resultados"},
+"Simulated example · No real game data":{"es": "Ejemplo simulado · Sin datos reales del juego", "de": "Simuliertes Beispiel · Keine echten Spieldaten", "fr": "Exemple simulé · Aucune donnée réelle du jeu", "pt": "Exemplo simulado · Sem dados reais do jogo"},
+"Search by channel or ID":{"es": "Buscar por canal o ID", "de": "Nach Kanal oder ID suchen", "fr": "Chercher par canal ou ID", "pt": "Buscar por canal ou ID"},
+"Filter channels":{"es": "Filtrar canales", "de": "Kanäle filtern", "fr": "Filtrer les canaux", "pt": "Filtrar canais"},
+"All channels":{"es": "Todos los canales", "de": "Alle Kanäle", "fr": "Tous les canaux", "pt": "Todos os canais"},
+"Differences only":{"es": "Solo diferencias", "de": "Nur Unterschiede", "fr": "Différences seulement", "pt": "Só diferenças"},
+"With a visible change":{"es": "Con cambio visible", "de": "Mit sichtbarer Änderung", "fr": "Avec changement visible", "pt": "Com mudança visível"},
+"With a confirmed reading":{"es": "Con lectura confirmada", "de": "Mit bestätigtem Messwert", "fr": "Avec lecture confirmée", "pt": "Com leitura confirmada"},
+"Visual check pending":{"es": "Por verificar visualmente", "de": "Sichtprüfung offen", "fr": "Contrôle visuel en attente", "pt": "Verificação visual pendente"},
+"Restore needs checking":{"es": "Restauración por revisar", "de": "Rückstellung prüfen", "fr": "Restauration à vérifier", "pt": "Restauração a verificar"},
+"Filter by use with the last profile":{"es": "Filtrar por uso con el último perfil", "de": "Nach Nutzung im letzten Profil filtern", "fr": "Filtrer par usage avec le dernier profil", "pt": "Filtrar por uso com o último perfil"},
+"Any profile use":{"es": "Cualquier uso del perfil", "de": "Jede Profilnutzung", "fr": "Tout usage du profil", "pt": "Qualquer uso do perfil"},
+"Included in the profile":{"es": "Incluidos en el perfil", "de": "Im Profil enthalten", "fr": "Inclus dans le profil", "pt": "Incluídos no perfil"},
+"Use with the last profile":{"es": "Uso con el último perfil", "de": "Nutzung im letzten Profil", "fr": "Usage avec le dernier profil", "pt": "Uso com o último perfil"},
+"Scroll the table sideways to see all reports.":{"es": "Desplaza la tabla hacia los lados para ver todos los informes.", "de": "Scrolle seitwärts, um alle Berichte zu sehen.", "fr": "Faites défiler le tableau latéralement pour tout voir.", "pt": "Role a tabela para os lados para ver todos os relatórios."},
+"Scrollable report table":{"es": "Tabla desplazable de informes", "de": "Scrollbare Berichtstabelle", "fr": "Tableau défilant des rapports", "pt": "Tabela rolável de relatórios"},
+"Light channels by model and date":{"es": "Canales de luz por modelo y fecha", "de": "Lichtkanäle nach Modell und Datum", "fr": "Canaux de feux par modèle et date", "pt": "Canais de luz por modelo e data"},
+"No channel matches. Check the search and filters.":{"es": "Ningún canal coincide. Revisa la búsqueda y los filtros.", "de": "Kein Kanal passt. Prüfe Suche und Filter.", "fr": "Aucun canal ne correspond. Vérifiez la recherche et les filtres.", "pt": "Nenhum canal corresponde. Verifique a busca e os filtros."},
+"How to read the results":{"es": "Cómo interpretar los resultados", "de": "So liest du die Ergebnisse", "fr": "Comment lire les résultats", "pt": "Como interpretar os resultados"},
+"Detection and state":{"es": "Detección y estado", "de": "Erkennung und Zustand", "fr": "Détection et état", "pt": "Detecção e estado"},
+"“Available” shows whether the game recognized the channel. “On” is the state during the scan. “Transitions” counts state changes while sampling. The LEDs may flash at a different rate.":{"es": "«Disponible» indica si el juego reconoció el canal. «Encendido» muestra el estado al escanear. «Transiciones» cuenta cambios de estado durante el muestreo. Los destellos de los LED pueden seguir otro ritmo.", "de": "„Verfügbar“ zeigt, ob das Spiel den Kanal erkannt hat. „An“ ist der Zustand beim Scan. „Wechsel“ zählt Zustandsänderungen während der Messung. Die LEDs können in einem anderen Takt blinken.", "fr": "« Disponible » indique si le jeu a reconnu le canal. « Allumé » montre l'état lors de l'analyse. « Transitions » compte les changements d'état. Les LED peuvent clignoter à un autre rythme.", "pt": "“Disponível” indica se o jogo reconheceu o canal. “Ligado” mostra o estado na varredura. “Transições” conta as mudanças de estado. Os LEDs podem piscar em outro ritmo."},
+"Use with the profile":{"es": "Uso con el perfil", "de": "Nutzung im Profil", "fr": "Usage avec le profil", "pt": "Uso com o perfil"},
+"The last requested profile shows what you chose. “Responded” means the game registered the command. “Already on” means the light was active. Reports from before version 1.2 do not include this data.":{"es": "El último perfil solicitado indica qué elegiste. «Respondió» significa que el juego registró la orden. «Ya encendida» indica que la luz estaba activa. Los informes anteriores a la versión 1.2 omiten estos datos.", "de": "Das zuletzt angeforderte Profil zeigt deine Auswahl. „Reagiert“ heißt, das Spiel hat den Befehl übernommen. „Bereits an“ heißt, das Licht war schon aktiv. Berichte vor Version 1.2 enthalten diese Daten nicht.", "fr": "Le dernier profil demandé montre votre choix. « A répondu » signifie que le jeu a pris l'ordre en compte. « Déjà allumé » indique que le feu était actif. Les rapports antérieurs à la version 1.2 n'ont pas ces données.", "pt": "O último perfil solicitado mostra sua escolha. “Respondeu” significa que o jogo registrou a ordem. “Já ligada” indica que a luz estava ativa. Relatórios anteriores à versão 1.2 não têm esses dados."},
+"Reading test":{"es": "Prueba de lectura", "de": "Messwert-Test", "fr": "Test de lecture", "pt": "Teste de leitura"},
+"“Reading confirmed” means the game returned the expected state during the test. The light may still not be visible on the vehicle.":{"es": "«Lectura confirmada» indica que el juego devolvió el estado esperado durante la prueba. La luz podría seguir sin verse en el vehículo.", "de": "„Messwert bestätigt“ heißt, das Spiel hat im Test den erwarteten Zustand gemeldet. Am Fahrzeug ist das Licht möglicherweise trotzdem nicht zu sehen.", "fr": "« Lecture confirmée » indique que le jeu a renvoyé l'état attendu pendant le test. Le feu peut rester invisible sur le véhicule.", "pt": "“Leitura confirmada” indica que o jogo devolveu o estado esperado no teste. A luz ainda pode não ser visível no veículo."},
+"Visual check":{"es": "Revisión visual", "de": "Sichtprüfung", "fr": "Contrôle visuel", "pt": "Verificação visual"},
+"“Visible” and “No change” are observations by the person who ran the test. “Pending” means that check is still missing.":{"es": "«Visible» y «Sin cambio» son observaciones de quien realizó la prueba. «Pendiente» indica que todavía falta esa revisión.", "de": "„Sichtbar“ und „Unverändert“ sind Beobachtungen der testenden Person. „Offen“ heißt, diese Prüfung fehlt noch.", "fr": "« Visible » et « Inchangé » sont des observations de la personne qui a fait le test. « En attente » signifie que ce contrôle manque encore.", "pt": "“Visível” e “Sem mudança” são observações de quem fez o teste. “Pendente” indica que essa verificação ainda falta."},
+"Drop your JSON reports here":{"es": "Suelta aquí tus informes JSON", "de": "JSON-Berichte hier ablegen", "fr": "Déposez vos rapports JSON ici", "pt": "Solte seus relatórios JSON aqui"},
+"An ELSVI/1 or LeonidaLuces/1 report is required.":{"es": "Se requiere un informe ELSVI/1 o LeonidaLuces/1.", "de": "Ein Bericht im Format ELSVI/1 oder LeonidaLuces/1 ist nötig.", "fr": "Un rapport ELSVI/1 ou LeonidaLuces/1 est requis.", "pt": "É necessário um relatório ELSVI/1 ou LeonidaLuces/1."},
+"Scan data is missing.":{"es": "Faltan datos del escaneo.", "de": "Scandaten fehlen.", "fr": "Données d'analyse manquantes.", "pt": "Faltam dados da varredura."},
+"The sweep type is not valid.":{"es": "El tipo de recorrido no es válido.", "de": "Die Art des Durchlaufs ist ungültig.", "fr": "Le type de parcours n'est pas valide.", "pt": "O tipo de percurso não é válido."},
+"The version is not valid.":{"es": "La versión indicada no es válida.", "de": "Die Versionsangabe ist ungültig.", "fr": "La version indiquée n'est pas valide.", "pt": "A versão indicada não é válida."},
+"The profile is not valid.":{"es": "El perfil indicado no es válido.", "de": "Das Profil ist ungültig.", "fr": "Le profil indiqué n'est pas valide.", "pt": "O perfil indicado não é válido."},
+"The number of earlier reports must be a whole number from 0 to 12.":{"es": "La cantidad de informes previos debe ser un entero entre 0 y 12.", "de": "Die Anzahl früherer Berichte muss eine ganze Zahl von 0 bis 12 sein.", "fr": "Le nombre de rapports antérieurs doit être un entier de 0 à 12.", "pt": "A quantidade de relatórios anteriores deve ser um inteiro de 0 a 12."},
+"The number of automatic tests is not valid.":{"es": "La cantidad de pruebas automáticas no es válida.", "de": "Die Anzahl automatischer Tests ist ungültig.", "fr": "Le nombre de tests automatiques n'est pas valide.", "pt": "A quantidade de testes automáticos não é válida."},
+"The vehicle name is not valid.":{"es": "El nombre de la unidad no es válido.", "de": "Der Fahrzeugname ist ungültig.", "fr": "Le nom du véhicule n'est pas valide.", "pt": "O nome do veículo não é válido."},
+"The report has more than 512 channels.":{"es": "El informe supera los 512 canales.", "de": "Der Bericht hat mehr als 512 Kanäle.", "fr": "Le rapport dépasse 512 canaux.", "pt": "O relatório passa de 512 canais."},
+"A channel has incomplete or invalid data.":{"es": "Hay un canal con datos incompletos o inválidos.", "de": "Ein Kanal enthält unvollständige oder ungültige Daten.", "fr": "Un canal contient des données incomplètes ou invalides.", "pt": "Há um canal com dados incompletos ou inválidos."},
+"The report contains a channel twice.":{"es": "El informe contiene un canal repetido.", "de": "Der Bericht enthält einen Kanal doppelt.", "fr": "Le rapport contient un canal en double.", "pt": "O relatório contém um canal repetido."},
+"The content is not valid JSON.":{"es": "El contenido no es JSON válido.", "de": "Der Inhalt ist kein gültiges JSON.", "fr": "Le contenu n'est pas un JSON valide.", "pt": "O conteúdo não é um JSON válido."},
+"The grouped file contains no reports.":{"es": "El archivo agrupado no contiene informes.", "de": "Die Sammeldatei enthält keine Berichte.", "fr": "Le fichier groupé ne contient aucun rapport.", "pt": "O arquivo agrupado não contém relatórios."},
+"The group exceeds the limit of {0} reports in the view. Remove some before opening it again.":{"es": "El grupo supera el límite de {0} informes en la vista. Quita algunos antes de volver a abrirlo.", "de": "Die Sammlung überschreitet das Limit von {0} Berichten. Entferne einige und öffne sie erneut.", "fr": "Le groupe dépasse la limite de {0} rapports affichés. Retirez-en avant de le rouvrir.", "pt": "O grupo passa do limite de {0} relatórios na tela. Remova alguns antes de abrir de novo."},
+"Scan {0} of the group. {1}":{"es": "Escaneo {0} del grupo. {1}", "de": "Scan {0} der Sammlung. {1}", "fr": "Analyse {0} du groupe. {1}", "pt": "Varredura {0} do grupo. {1}"},
+"Check the vehicle name {0}.":{"es": "Revisa el nombre de la unidad {0}.", "de": "Prüfe den Fahrzeugnamen {0}.", "fr": "Vérifiez le nom du véhicule {0}.", "pt": "Verifique o nome do veículo {0}."},
+"The file is larger than 16 MB. Save the reports in smaller groups.":{"es": "El archivo supera los 16 MB. Guarda los informes en grupos más pequeños.", "de": "Die Datei ist größer als 16 MB. Speichere die Berichte in kleineren Gruppen.", "fr": "Le fichier dépasse 16 Mo. Enregistrez des groupes plus petits.", "pt": "O arquivo passa de 16 MB. Salve os relatórios em grupos menores."},
+"Download of {0} requested. Attach {1} to the chat to share it. The viewer does not send files.":{"es": "Se solicitó la descarga de {0}. Adjunta {1} al chat para compartirlo. El visor no envía archivos.", "de": "Download von {0} gestartet. Hänge {1} zum Teilen an den Chat an. Diese Seite sendet keine Dateien.", "fr": "Téléchargement de {0} demandé. Joignez {1} au chat pour partager. Cette page n'envoie aucun fichier.", "pt": "Download de {0} solicitado. Anexe {1} ao chat para compartilhar. O visualizador não envia arquivos."},
+"The file could not be saved. {0}":{"es": "No se pudo guardar el archivo. {0}", "de": "Die Datei konnte nicht gespeichert werden. {0}", "fr": "Impossible d'enregistrer le fichier. {0}", "pt": "Não foi possível salvar o arquivo. {0}"},
+"report":{"es": "informe", "de": "Bericht", "fr": "rapport", "pt": "relatório"},
+"reports":{"es": "informes", "de": "Berichte", "fr": "rapports", "pt": "relatórios"},
+"Remove":{"es": "Quitar", "de": "Entfernen", "fr": "Retirer", "pt": "Remover"},
+"Remove {0} from the view":{"es": "Quitar de la vista {0}", "de": "{0} aus der Ansicht entfernen", "fr": "Retirer {0} de la vue", "pt": "Remover {0} da visualização"},
+"Vehicle name (optional)":{"es": "Nombre de unidad (opcional)", "de": "Fahrzeugname (optional)", "fr": "Nom du véhicule (facultatif)", "pt": "Nome do veículo (opcional)"},
+"Vehicle name {0} for {1}":{"es": "Nombre de la unidad {0} para {1}", "de": "Fahrzeugname {0} für {1}", "fr": "Nom du véhicule {0} pour {1}", "pt": "Nome do veículo {0} para {1}"},
+"No profile requested":{"es": "Sin perfil solicitado", "de": "Kein Profil angefordert", "fr": "Aucun profil demandé", "pt": "Nenhum perfil solicitado"},
+"Last requested profile · {0}":{"es": "Último perfil solicitado · {0}", "de": "Zuletzt angefordertes Profil · {0}", "fr": "Dernier profil demandé · {0}", "pt": "Último perfil solicitado · {0}"},
+"earlier report read":{"es": "informe previo consultado", "de": "früherer Bericht gelesen", "fr": "rapport antérieur lu", "pt": "relatório anterior consultado"},
+"earlier reports read":{"es": "informes previos consultados", "de": "frühere Berichte gelesen", "fr": "rapports antérieurs lus", "pt": "relatórios anteriores consultados"},
+"automatic test":{"es": "prueba automática", "de": "automatischer Test", "fr": "test automatique", "pt": "teste automático"},
+"automatic tests":{"es": "pruebas automáticas", "de": "automatische Tests", "fr": "tests automatiques", "pt": "testes automáticos"},
+"Game {0} · Bridge {1}":{"es": "Juego {0} · Puente {1}", "de": "Spiel {0} · Brücke {1}", "fr": "Jeu {0} · Pont {1}", "pt": "Jogo {0} · Ponte {1}"},
+"No controllers listed":{"es": "Sin controladores indicados", "de": "Keine Steuerungen angegeben", "fr": "Aucun contrôleur indiqué", "pt": "Nenhum controlador indicado"},
+"confirmed reading":{"es": "lectura confirmada", "de": "bestätigter Messwert", "fr": "lecture confirmée", "pt": "leitura confirmada"},
+"confirmed readings":{"es": "lecturas confirmadas", "de": "bestätigte Messwerte", "fr": "lectures confirmées", "pt": "leituras confirmadas"},
+"visible change":{"es": "cambio visible", "de": "sichtbare Änderung", "fr": "changement visible", "pt": "mudança visível"},
+"visible changes":{"es": "cambios visibles", "de": "sichtbare Änderungen", "fr": "changements visibles", "pt": "mudanças visíveis"},
+"Channel not recorded":{"es": "Canal sin registrar", "de": "Kanal nicht erfasst", "fr": "Canal non enregistré", "pt": "Canal sem registro"},
+"No data":{"es": "Sin dato", "de": "Keine Daten", "fr": "Aucune donnée", "pt": "Sem dados"},
+"Yes":{"es": "Sí", "de": "Ja", "fr": "Oui", "pt": "Sim"},
+"No":{"es": "No", "de": "Nein", "fr": "Non", "pt": "Não"},
+"Available":{"es": "Disponible", "de": "Verfügbar", "fr": "Disponible", "pt": "Disponível"},
+"On":{"es": "Encendido", "de": "An", "fr": "Allumé", "pt": "Ligado"},
+"Transitions":{"es": "Transiciones", "de": "Wechsel", "fr": "Transitions", "pt": "Transições"},
+"Automatic":{"es": "Automático", "de": "Automatik", "fr": "Automatique", "pt": "Automático"},
+"Test":{"es": "Prueba", "de": "Test", "fr": "Test", "pt": "Teste"},
+"Visual":{"es": "Visual", "de": "Sicht", "fr": "Visuel", "pt": "Visual"},
+"Restore":{"es": "Restauración", "de": "Rückstellung", "fr": "Restauration", "pt": "Restauração"},
+"Light report":{"es": "Informe de luces", "de": "Lichtbericht", "fr": "Rapport de feux", "pt": "Relatório de luzes"},
+"Saving includes all reports and channels, even filtered ones.":{"es": "Al guardar se incluyen todos los informes y canales, incluso los filtrados.", "de": "Beim Speichern werden alle Berichte und Kanäle übernommen, auch gefilterte.", "fr": "L'enregistrement inclut tous les rapports et canaux, même filtrés.", "pt": "Ao salvar, todos os relatórios e canais são incluídos, mesmo os filtrados."},
+"Channel":{"es": "Canal", "de": "Kanal", "fr": "Canal", "pt": "Canal"},
+"Name and ID":{"es": "Nombre e ID", "de": "Name und ID", "fr": "Nom et ID", "pt": "Nome e ID"},
+"{0} of {1}":{"es": "{0} de {1}", "de": "{0} / {1}", "fr": "{0} sur {1}", "pt": "{0} de {1}"},
+"channel":{"es": "canal", "de": "Kanal", "fr": "canal", "pt": "canal"},
+"channels":{"es": "canales", "de": "Kanäle", "fr": "canaux", "pt": "canais"},
+"You can compare up to {0} reports. Remove one to add more.":{"es": "Puedes comparar hasta {0} informes. Quita alguno para agregar más.", "de": "Du kannst bis zu {0} Berichte vergleichen. Entferne einen, um weitere hinzuzufügen.", "fr": "Vous pouvez comparer jusqu'à {0} rapports. Retirez-en un pour en ajouter.", "pt": "Você pode comparar até {0} relatórios. Remova algum para adicionar mais."},
+"The maximum size is 16 MB per file.":{"es": "El tamaño máximo es de 16 MB por archivo.", "de": "Die Höchstgröße beträgt 16 MB pro Datei.", "fr": "La taille maximale est de 16 Mo par fichier.", "pt": "O tamanho máximo é de 16 MB por arquivo."},
+"The comparison allows up to 512 different channels.":{"es": "La comparación admite hasta 512 canales distintos.", "de": "Der Vergleich erlaubt höchstens 512 verschiedene Kanäle.", "fr": "La comparaison accepte 512 canaux différents au maximum.", "pt": "A comparação aceita até 512 canais diferentes."},
+"The report could not be read.":{"es": "No se pudo leer el informe.", "de": "Der Bericht konnte nicht gelesen werden.", "fr": "Impossible de lire le rapport.", "pt": "Não foi possível ler o relatório."}
+}</script>
+<script type="application/json" id="values">{
+"Torreta 1":{"en": "Lightbar 1", "de": "Lichtbalken 1", "fr": "Rampe 1", "pt": "Giroflex 1"},
+"Torreta 2":{"en": "Lightbar 2", "de": "Lichtbalken 2", "fr": "Rampe 2", "pt": "Giroflex 2"},
+"Torreta 3":{"en": "Lightbar 3", "de": "Lichtbalken 3", "fr": "Rampe 3", "pt": "Giroflex 3"},
+"Torreta 4":{"en": "Lightbar 4", "de": "Lichtbalken 4", "fr": "Rampe 4", "pt": "Giroflex 4"},
+"Torreta 5 · posible cruce":{"en": "Lightbar 5 · may overlap", "de": "Lichtbalken 5 · evtl. 1", "fr": "Rampe 5 · double ?", "pt": "Giroflex 5 · igual ao 1?"},
+"Direccional izquierda":{"en": "Left turn signal", "de": "Blinker links", "fr": "Clignotant gauche", "pt": "Seta esquerda"},
+"Direccional derecha":{"en": "Right turn signal", "de": "Blinker rechts", "fr": "Clignotant droit", "pt": "Seta direita"},
+"Luces altas":{"en": "High beams", "de": "Fernlicht", "fr": "Feux de route", "pt": "Farol alto"},
+"Luces bajas":{"en": "Low beams", "de": "Abblendlicht", "fr": "Feux de croisement", "pt": "Farol baixo"},
+"Luz de freno":{"en": "Brake light", "de": "Bremslicht", "fr": "Feu stop", "pt": "Luz de freio"},
+"Luz de cabina":{"en": "Cabin light", "de": "Innenlicht", "fr": "Plafonnier", "pt": "Luz da cabine"},
+"Posición":{"en": "Parking lights", "de": "Standlicht", "fr": "Feux de position", "pt": "Lanternas"},
+"Luces de día":{"en": "Daytime lights", "de": "Tagfahrlicht", "fr": "Feux de jour", "pt": "Luzes diurnas"},
+"Niebla":{"en": "Fog lights", "de": "Nebellicht", "fr": "Antibrouillard", "pt": "Neblina"},
+"Faros · grupo general":{"en": "Headlights · main group", "de": "Scheinwerfer · alle", "fr": "Phares · groupe général", "pt": "Faróis · grupo geral"},
+"Estado de apagado":{"en": "Off state", "de": "Aus-Zustand", "fr": "État éteint", "pt": "Estado desligado"},
+"Letrero de taxi":{"en": "Taxi sign", "de": "Taxischild", "fr": "Enseigne de taxi", "pt": "Letreiro de táxi"},
+"Auxiliar 01":{"en": "Auxiliary 01", "de": "Zusatzlicht 01", "fr": "Auxiliaire 01", "pt": "Auxiliar 01"},
+"Auxiliar 02":{"en": "Auxiliary 02", "de": "Zusatzlicht 02", "fr": "Auxiliaire 02", "pt": "Auxiliar 02"},
+"Auxiliar 03":{"en": "Auxiliary 03", "de": "Zusatzlicht 03", "fr": "Auxiliaire 03", "pt": "Auxiliar 03"},
+"Auxiliar 04":{"en": "Auxiliary 04", "de": "Zusatzlicht 04", "fr": "Auxiliaire 04", "pt": "Auxiliar 04"},
+"Auxiliar 05":{"en": "Auxiliary 05", "de": "Zusatzlicht 05", "fr": "Auxiliaire 05", "pt": "Auxiliar 05"},
+"Auxiliar 06":{"en": "Auxiliary 06", "de": "Zusatzlicht 06", "fr": "Auxiliaire 06", "pt": "Auxiliar 06"},
+"Auxiliar 07":{"en": "Auxiliary 07", "de": "Zusatzlicht 07", "fr": "Auxiliaire 07", "pt": "Auxiliar 07"},
+"Auxiliar 08":{"en": "Auxiliary 08", "de": "Zusatzlicht 08", "fr": "Auxiliaire 08", "pt": "Auxiliar 08"},
+"Auxiliar 09":{"en": "Auxiliary 09", "de": "Zusatzlicht 09", "fr": "Auxiliaire 09", "pt": "Auxiliar 09"},
+"Auxiliar 10":{"en": "Auxiliary 10", "de": "Zusatzlicht 10", "fr": "Auxiliaire 10", "pt": "Auxiliar 10"},
+"Ninguno":{"en": "None", "de": "Keins", "fr": "Aucun", "pt": "Nenhum"},
+"Respuesta":{"en": "Response", "de": "Einsatz", "fr": "Intervention", "pt": "Resposta"},
+"Tránsito":{"en": "Traffic", "de": "Verkehr", "fr": "Circulation", "pt": "Trânsito"},
+"Escena":{"en": "Scene", "de": "Einsatzort", "fr": "Scène", "pt": "Cena"},
+"Refuerzo":{"en": "Reinforcement", "de": "Verstärkung", "fr": "Renfort", "pt": "Reforço"},
+"Sin solicitar":{"en": "Not requested", "de": "Nicht angefordert", "fr": "Non demandé", "pt": "Não solicitado"},
+"Solicitado":{"en": "Requested", "de": "Angefordert", "fr": "Demandé", "pt": "Solicitado"},
+"Respondió":{"en": "Responded", "de": "Reagiert", "fr": "A répondu", "pt": "Respondeu"},
+"Sin respuesta":{"en": "No response", "de": "Keine Reaktion", "fr": "Sans réponse", "pt": "Sem resposta"},
+"Ya encendida":{"en": "Already on", "de": "Bereits an", "fr": "Déjà allumé", "pt": "Já ligada"},
+"Interrumpido":{"en": "Interrupted", "de": "Unterbrochen", "fr": "Interrompu", "pt": "Interrompido"},
+"Sin probar":{"en": "Not tested", "de": "Nicht getestet", "fr": "Non testé", "pt": "Não testado"},
+"Lectura confirmada":{"en": "Reading confirmed", "de": "Messwert bestätigt", "fr": "Lecture confirmée", "pt": "Leitura confirmada"},
+"Sin confirmar":{"en": "Unconfirmed", "de": "Unbestätigt", "fr": "Non confirmé", "pt": "Não confirmado"},
+"Interrumpida":{"en": "Interrupted", "de": "Unterbrochen", "fr": "Interrompu", "pt": "Interrompido"},
+"Pendiente":{"en": "Pending", "de": "Offen", "fr": "En attente", "pt": "Pendente"},
+"Visible":{"en": "Visible", "de": "Sichtbar", "fr": "Visible", "pt": "Visível"},
+"Sin cambio":{"en": "No change", "de": "Unverändert", "fr": "Inchangé", "pt": "Sem mudança"},
+"Estado previo":{"en": "Previous state", "de": "Vorheriger Zustand", "fr": "État précédent", "pt": "Estado anterior"},
+"Liberado":{"en": "Released", "de": "Freigegeben", "fr": "Libéré", "pt": "Liberado"},
+"Revisar":{"en": "Check", "de": "Prüfen", "fr": "À vérifier", "pt": "Verificar"},
+"Sin verificar":{"en": "Not verified", "de": "Ungeprüft", "fr": "Non vérifié", "pt": "Não verificado"},
+"Probado":{"en": "Tested", "de": "Getestet", "fr": "Testé", "pt": "Testado"},
+"No detectado":{"en": "Not detected", "de": "Nicht erkannt", "fr": "Non détecté", "pt": "Não detectado"},
+"Solo lectura":{"en": "Read only", "de": "Nur lesbar", "fr": "Lecture seule", "pt": "Somente leitura"},
+"Sin dato":{"en": "No data", "de": "Keine Daten", "fr": "Aucune donnée", "pt": "Sem dados"},
+"Canal reservado":{"en": "Channel in use", "de": "Kanal belegt", "fr": "Canal réservé", "pt": "Canal reservado"},
+"Control no disponible":{"en": "Control unavailable", "de": "Steuerung fehlt", "fr": "Contrôle indisponible", "pt": "Controle indisponível"},
+"Manual":{"en": "Manual", "de": "Manuell", "fr": "Manuel", "pt": "Manual"},
+"Automático parcial":{"en": "Automatic, partial", "de": "Automatik, unvollständig", "fr": "Automatique partiel", "pt": "Automático parcial"},
+"Automático completo":{"en": "Automatic, complete", "de": "Automatik, vollständig", "fr": "Automatique complet", "pt": "Automático completo"},
+"Sin módulo identificado":{"en": "No module identified", "de": "Kein Modul erkannt", "fr": "Aucun module identifié", "pt": "Nenhum módulo identificado"}
+}</script>
 <script>
 'use strict';
+const texts = JSON.parse(document.getElementById('texts').textContent);
+const languages = {en:'English',es:'Español',de:'Deutsch',fr:'Français',pt:'Português'};
+let lang = 'en';
+const t = (key,...args) => (texts[key]?.[lang] ?? key).replace(/\{(\d)\}/g,(m,i)=>args[i]);
+// The markup holds the English text. Remember it, so the page can switch at any time.
+const nodes = [];
+const walker = document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  const node = walker.currentNode, key = node.data.trim();
+  if (texts[key] && !['SCRIPT','STYLE'].includes(node.parentNode.nodeName)) nodes.push([key,node.data,s=>{node.data=s;}]);
+}
+for (const e of document.querySelectorAll('[aria-label],[placeholder],[data-head],[data-desc]'))
+  for (const a of ['aria-label','placeholder','data-head','data-desc'])
+    if (texts[e.getAttribute(a)]) nodes.push([e.getAttribute(a),e.getAttribute(a),s=>e.setAttribute(a,s)]);
+function setLanguage(code) {
+  lang = code;
+  document.documentElement.lang = code;
+  for (const [key,original,write] of nodes) write(original.replace(key,()=>t(key)));
+}
+const picker = document.getElementById('language');
+for (const [code,name] of Object.entries(languages)) picker.add(new Option(name,code));
+function startLanguage(refresh) {
+  let code = null;
+  try {code = localStorage.getItem('elsvi-language');} catch {}
+  if (!languages[code]) code = (navigator.languages || []).map(l=>l.slice(0,2).toLowerCase()).find(l=>languages[l]) || 'en';
+  const apply = c => {setLanguage(c); refresh();};
+  picker.value = code;
+  picker.onchange = () => {try {localStorage.setItem('elsvi-language',picker.value);} catch {} apply(picker.value);};
+  apply(code);
+}
+const values = JSON.parse(document.getElementById('values').textContent);
+// Reports always store the Spanish values of the ELSVI/1 format. Only the display changes.
+const shown = v => values[v]?.[lang] ?? v;
 const $ = id => document.getElementById(id);
 const el = (tag, value, cls) => {
   const n = document.createElement(tag);
@@ -202,7 +399,7 @@ const el = (tag, value, cls) => {
 const reports = [];
 const maxFiles = 50;
 const maxBytes = 16*1024*1024;
-const intro = $('subtitle').textContent;
+const intro = "See which channels the game detected and which changes you saw on each vehicle.";
 const textOK = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 256 && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(x);
 const validState = v => v === null || typeof v === 'boolean';
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -212,16 +409,16 @@ const state = c => c ? JSON.stringify([c.disponible,c.encendido,c.prueba,c.visua
 const profiles = ['Ninguno','Respuesta','Tránsito','Escena','Refuerzo'];
 const uses = [...$('usage').querySelectorAll('optgroup option')].map(o=>o.value);
 function parseReport(r,file) {
-  if (!r || !['ELSVI/1','LeonidaLuces/1'].includes(r.formato)) throw Error('Se requiere un informe ELSVI/1 o LeonidaLuces/1.');
+  if (!r || !['ELSVI/1','LeonidaLuces/1'].includes(r.formato)) throw Error(t('An ELSVI/1 or LeonidaLuces/1 report is required.'));
   if (![r.fecha,r.modelo,r.puente].every(textOK) || !(textOK(r.controladores) || r.controladores === '') ||
-      !(Number.isSafeInteger(r.juego) || textOK(r.juego)) || !Array.isArray(r.canales)) throw Error('Faltan datos del escaneo.');
-  if (r.recorrido != null && !textOK(r.recorrido)) throw Error('El tipo de recorrido no es válido.');
-  if (r.version != null && !textOK(r.version)) throw Error('La versión indicada no es válida.');
-  if (r.perfil !== undefined && !profiles.includes(r.perfil)) throw Error('El perfil indicado no es válido.');
-  if (r.informesPrevios !== undefined && (!Number.isSafeInteger(r.informesPrevios) || r.informesPrevios<0 || r.informesPrevios>12)) throw Error('La cantidad de informes previos debe ser un entero entre 0 y 12.');
-  if (r.pruebasAutomaticas != null && (!Number.isSafeInteger(r.pruebasAutomaticas) || r.pruebasAutomaticas<0)) throw Error('La cantidad de pruebas automáticas no es válida.');
-  if (r.unidad != null && r.unidad !== '' && (!textOK(r.unidad) || r.unidad.length>60)) throw Error('El nombre de la unidad no es válido.');
-  if (r.canales.length > 512) throw Error('El informe supera los 512 canales.');
+      !(Number.isSafeInteger(r.juego) || textOK(r.juego)) || !Array.isArray(r.canales)) throw Error(t('Scan data is missing.'));
+  if (r.recorrido != null && !textOK(r.recorrido)) throw Error(t('The sweep type is not valid.'));
+  if (r.version != null && !textOK(r.version)) throw Error(t('The version is not valid.'));
+  if (r.perfil !== undefined && !profiles.includes(r.perfil)) throw Error(t('The profile is not valid.'));
+  if (r.informesPrevios !== undefined && (!Number.isSafeInteger(r.informesPrevios) || r.informesPrevios<0 || r.informesPrevios>12)) throw Error(t('The number of earlier reports must be a whole number from 0 to 12.'));
+  if (r.pruebasAutomaticas != null && (!Number.isSafeInteger(r.pruebasAutomaticas) || r.pruebasAutomaticas<0)) throw Error(t('The number of automatic tests is not valid.'));
+  if (r.unidad != null && r.unidad !== '' && (!textOK(r.unidad) || r.unidad.length>60)) throw Error(t('The vehicle name is not valid.'));
+  if (r.canales.length > 512) throw Error(t('The report has more than 512 channels.'));
   const map = new Map();
   for (const c of r.canales) {
     if (!c || ![c.nombre,c.id,c.prueba].every(textOK) || !validState(c.disponible) || !validState(c.encendido) ||
@@ -229,22 +426,22 @@ function parseReport(r,file) {
         (c.restauracion != null && !textOK(c.restauracion)) ||
         (c.automatico != null && !textOK(c.automatico)) ||
         (c.uso !== undefined && !uses.includes(c.uso)) ||
-        !['Pendiente','Visible','Sin cambio'].includes(c.visual)) throw Error('Hay un canal con datos incompletos o inválidos.');
+        !['Pendiente','Visible','Sin cambio'].includes(c.visual)) throw Error(t('A channel has incomplete or invalid data.'));
     const key = keyFor(c);
-    if (map.has(key)) throw Error('El informe contiene un canal repetido.');
+    if (map.has(key)) throw Error(t('The report contains a channel twice.'));
     map.set(key,c);
   }
   return {r,map,file};
 }
 function parseFile(raw,file) {
   let data;
-  try {data = JSON.parse(raw.replace(/^\uFEFF/,''));} catch {throw Error('El contenido no es JSON válido.');}
+  try {data = JSON.parse(raw.replace(/^\uFEFF/,''));} catch {throw Error(t('The content is not valid JSON.'));}
   if (!['ELSVI/Lote1','LeonidaLuces/Lote1'].includes(data?.formato)) return [parseReport(data,file)];
-  if (!Array.isArray(data.informes) || !data.informes.length) throw Error('El archivo agrupado no contiene informes.');
-  if (reports.length+data.informes.length>maxFiles) throw Error('El grupo supera el límite de '+maxFiles+' informes en la vista. Quita algunos antes de volver a abrirlo.');
+  if (!Array.isArray(data.informes) || !data.informes.length) throw Error(t('The grouped file contains no reports.'));
+  if (reports.length+data.informes.length>maxFiles) throw Error(t('The group exceeds the limit of {0} reports in the view. Remove some before opening it again.',maxFiles));
   return data.informes.map((r,i)=>{
     try {return parseReport(r,file+' · '+(i+1));}
-    catch (e) {throw Error('Escaneo '+(i+1)+' del grupo. '+e.message);}
+    catch (e) {throw Error(t('Scan {0} of the group. {1}',i+1,e.message));}
   });
 }
 function bundle() {
@@ -252,7 +449,7 @@ function bundle() {
   const informes = reports.map(({r})=>{
     const {fecha,modelo,juego,puente,controladores,version,recorrido,pruebasAutomaticas,perfil,informesPrevios}=r;
     const unidad=r.unidad?.trim() || undefined;
-    if (unidad && (!textOK(unidad) || unidad.length>60)) throw Error('Revisa el nombre de la unidad '+modelo+'.');
+    if (unidad && (!textOK(unidad) || unidad.length>60)) throw Error(t('Check the vehicle name {0}.',modelo));
     const canales=r.canales.map(({nombre,id,disponible,encendido,cambios,prueba,visual,restauracion,automatico,uso})=>
       ({nombre,id,disponible,encendido,cambios,prueba,visual,restauracion,automatico,uso}));
     return {formato:'ELSVI/1',fecha,modelo,juego,puente,controladores,version,recorrido,pruebasAutomaticas,perfil,informesPrevios,unidad,canales};
@@ -264,17 +461,17 @@ function saveReports() {
   const filename='ELSVI-Informes.json';
   try {
     const blob = new Blob([JSON.stringify(bundle(),null,2)],{type:'application/json;charset=utf-8'});
-    if (blob.size>maxBytes) throw Error('El archivo supera los 16 MB. Guarda los informes en grupos más pequeños.');
+    if (blob.size>maxBytes) throw Error(t('The file is larger than 16 MB. Save the reports in smaller groups.'));
     const url=URL.createObjectURL(blob);
     const a=el('a');
     a.href=url;a.download=filename;
     document.body.append(a);
     try {a.click();}
     finally {a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000);}
-    $('saved').textContent='Se solicitó la descarga de '+label(reports.length,'informe','informes')+'. Adjunta '+filename+' al chat para compartirlo. El visor no envía archivos.';
+    $('saved').textContent=t('Download of {0} requested. Attach {1} to the chat to share it. The viewer does not send files.',label(reports.length,t('report'),t('reports')),filename);
   } catch (e) {
     $('saved').textContent='';
-    $('issues').append(el('p','No se pudo guardar el archivo. '+e.message));
+    $('issues').append(el('p',t('The file could not be saved. {0}',e.message)));
   }
 }
 function dateText(s) {
@@ -285,46 +482,46 @@ function header(rep,i) {
   const {r,file}=rep;
   const th=el('th'); th.scope='col';
   const name=el('div',undefined,'name');
-  const remove=el('button','Quitar');
-  remove.setAttribute('aria-label','Quitar de la vista '+file);
+  const remove=el('button',t('Remove'));
+  remove.setAttribute('aria-label',t('Remove {0} from the view',file));
   remove.onclick=()=>{if (busy) return; reports.splice(i,1);$('saved').textContent='';render();(reports.length ? $('add') : $('choose')).focus();};
   name.append(el('code',r.modelo),remove);
   const unit=el('input',undefined,'unit');
-  unit.placeholder='Nombre de unidad (opcional)'; unit.maxLength=60; unit.value=r.unidad || '';
-  unit.setAttribute('aria-label','Nombre de la unidad '+(i+1)+' para '+r.modelo);
+  unit.placeholder=t('Vehicle name (optional)'); unit.maxLength=60; unit.value=r.unidad || '';
+  unit.setAttribute('aria-label',t('Vehicle name {0} for {1}',i+1,r.modelo));
   unit.autocomplete='off';
   unit.oninput=()=>{r.unidad=unit.value;$('saved').textContent='';};
   const info=el('div',undefined,'info'), scan=el('div',undefined,'info');
-  if (r.perfil != null) info.append(el('div',r.perfil==='Ninguno'?'Sin perfil solicitado':'Último perfil solicitado · '+r.perfil,'profile'));
-  if (r.informesPrevios != null) info.append(el('div',label(r.informesPrevios,'informe previo consultado','informes previos consultados')));
-  if (r.recorrido) info.append(el('div',r.recorrido+(r.pruebasAutomaticas != null ? ' · '+label(r.pruebasAutomaticas,'prueba automática','pruebas automáticas') : '')));
-  scan.append(el('div',dateText(r.fecha)),el('div','Juego '+r.juego+' · Puente '+r.puente),el('div',r.controladores || 'Sin controladores indicados'));
+  if (r.perfil != null) info.append(el('div',r.perfil==='Ninguno'?t('No profile requested'):t('Last requested profile · {0}',shown(r.perfil)),'profile'));
+  if (r.informesPrevios != null) info.append(el('div',label(r.informesPrevios,t('earlier report read'),t('earlier reports read'))));
+  if (r.recorrido) info.append(el('div',shown(r.recorrido)+(r.pruebasAutomaticas != null ? ' · '+label(r.pruebasAutomaticas,t('automatic test'),t('automatic tests')) : '')));
+  scan.append(el('div',dateText(r.fecha)),el('div',t('Game {0} · Bridge {1}',r.juego,r.puente)),el('div',shown(r.controladores) || t('No controllers listed')));
   const visible=r.canales.filter(c=>c.visual==='Visible').length;
   const confirmed=r.canales.filter(c=>c.prueba==='Lectura confirmada').length;
   const meta=el('div',undefined,'meta'), identity=el('div');
   identity.append(name,unit,el('small',file));
-  info.append(el('div',label(confirmed,'lectura confirmada','lecturas confirmadas')+' · '+label(visible,'cambio visible','cambios visibles'),'count'));
+  info.append(el('div',label(confirmed,t('confirmed reading'),t('confirmed readings'))+' · '+label(visible,t('visible change'),t('visible changes')),'count'));
   meta.append(identity,info,scan);
   th.append(meta);
   return th;
 }
 function cell(c) {
-  if (!c) return el('td','Canal sin registrar','missing');
+  if (!c) return el('td',t('Channel not recorded'),'missing');
   const td=el('td'), fields=el('div',undefined,'fields');
   td.append(fields);
   function add(k,v,cls) {
     const row=el('div',undefined,'row');
     row.append(el('span',k),el('strong',v,cls)); fields.append(row);
   }
-  const yn = x => x===null ? 'Sin dato' : x ? 'Sí' : 'No';
-  add('Disponible',yn(c.disponible),c.disponible===null?'dim':'');
-  add('Encendido',yn(c.encendido),c.encendido===null?'dim':'');
-  if (c.uso != null) add('Uso con el perfil',c.uso,c.uso==='Respondió'?'yes':['Sin respuesta','Interrumpido'].includes(c.uso)?'warn':c.uso==='Sin solicitar'?'dim':'');
-  if (c.cambios != null) add('Transiciones',String(c.cambios));
-  if (c.automatico != null) add('Automático',c.automatico);
-  add('Prueba',c.prueba,c.prueba==='Lectura confirmada'?'yes':c.prueba==='Interrumpida'?'warn':'dim');
-  add('Visual',c.visual,c.visual==='Visible'?'yes':c.visual==='Sin cambio'?'warn':'dim');
-  if (c.restauracion != null) add('Restauración',c.restauracion,['Revisar','Sin verificar'].includes(c.restauracion)?'warn':'');
+  const yn = x => x===null ? t('No data') : x ? t('Yes') : t('No');
+  add(t('Available'),yn(c.disponible),c.disponible===null?'dim':'');
+  add(t('On'),yn(c.encendido),c.encendido===null?'dim':'');
+  if (c.uso != null) add(t('Use with the profile'),shown(c.uso),c.uso==='Respondió'?'yes':['Sin respuesta','Interrumpido'].includes(c.uso)?'warn':c.uso==='Sin solicitar'?'dim':'');
+  if (c.cambios != null) add(t('Transitions'),String(c.cambios));
+  if (c.automatico != null) add(t('Automatic'),shown(c.automatico));
+  add(t('Test'),shown(c.prueba),c.prueba==='Lectura confirmada'?'yes':c.prueba==='Interrumpida'?'warn':'dim');
+  add(t('Visual'),shown(c.visual),c.visual==='Visible'?'yes':c.visual==='Sin cambio'?'warn':'dim');
+  if (c.restauracion != null) add(t('Restore'),shown(c.restauracion),['Revisar','Sin verificar'].includes(c.restauracion)?'warn':'');
   return td;
 }
 function resize() {
@@ -338,8 +535,8 @@ function render() {
   $('actions').hidden=$('results').hidden=!len;
   $('table').classList.toggle('single',len===1);
   $('example').hidden=!len || !reports.every(({r})=>r.controladores==='SIMULACIÓN · sin juego');
-  $('title').textContent=len===1?'Informe de luces':'Comparar informes de luces';
-  $('subtitle').textContent=len?'Al guardar se incluyen todos los informes y canales, incluso los filtrados.':intro;
+  $('title').textContent=len===1?t('Light report'):t('Compare light reports');
+  $('subtitle').textContent=len?t('Saving includes all reports and channels, even filtered ones.'):t(intro);
   $('differences').disabled=len<2;
   $('usage').hidden=!reports.some(({r})=>r.canales.some(c=>c.uso!=null));
   if ($('usage').hidden) $('usage').value='all';
@@ -347,7 +544,7 @@ function render() {
   if (!len) $('search').value='';
   $('head').replaceChildren(); $('body').replaceChildren();
   if (!len) return;
-  const head=el('tr'), corner=el('th','Canal'); corner.scope='col'; corner.append(el('small','Nombre e ID'));
+  const head=el('tr'), corner=el('th',t('Channel')); corner.scope='col'; corner.append(el('small',t('Name and ID')));
   head.append(corner,...reports.map(header));
   $('head').append(head);
   const channels = new Map();
@@ -356,7 +553,7 @@ function render() {
   const rows=document.createDocumentFragment();
   let n=0;
   for (const [key,c] of channels) {
-    if (!norm(c.nombre+' '+c.id).includes(term)) continue;
+    if (!norm(c.nombre+' '+shown(c.nombre)+' '+c.id).includes(term)) continue;
     const samples=reports.map(rep=>rep.map.get(key));
     if (mode==='diff' && new Set(samples.map(state)).size<2) continue;
     // Exigir ambos filtros en un mismo informe. Se mantienen las demás columnas para comparar.
@@ -369,12 +566,12 @@ function render() {
       if (mode==='review') return ['Revisar','Sin verificar'].includes(x.restauracion);
       return true;
     })) continue;
-    const tr=el('tr'), th=el('th',c.nombre);
+    const tr=el('tr'), th=el('th',shown(c.nombre));
     th.scope='row'; th.append(el('small',c.id)); tr.append(th,...samples.map(cell));rows.append(tr);n++;
   }
   $('body').append(rows);
   $('empty').hidden=n!==0;
-  $('summary').textContent=label(len,'informe','informes')+' · '+n+' de '+label(channels.size,'canal','canales');
+  $('summary').textContent=label(len,t('report'),t('reports'))+' · '+t('{0} of {1}',n,label(channels.size,t('channel'),t('channels')));
   $('frame').scrollTop=0;
   resize();
 }
@@ -387,15 +584,15 @@ async function openFiles(files) {
   const warn=msg=>$('issues').append(el('p',msg));
   try {
     for (const f of files) {
-      if (reports.length>=maxFiles) {warn('Puedes comparar hasta '+maxFiles+' informes. Quita alguno para agregar más.');break;}
-      if (f.size>maxBytes) {warn(f.name+' — El tamaño máximo es de 16 MB por archivo.');continue;}
+      if (reports.length>=maxFiles) {warn(t('You can compare up to {0} reports. Remove one to add more.',maxFiles));break;}
+      if (f.size>maxBytes) {warn(f.name+' — '+t('The maximum size is 16 MB per file.'));continue;}
       try {
         const batch=parseFile(await f.text(),f.name);
         const keys = new Set();
         for (const loaded of [...reports,...batch]) for (const key of loaded.map.keys()) keys.add(key);
-        if (keys.size>512) throw Error('La comparación admite hasta 512 canales distintos.');
+        if (keys.size>512) throw Error(t('The comparison allows up to 512 different channels.'));
         reports.push(...batch);
-      } catch(e) {warn(f.name+' — '+(e instanceof Error ? e.message : 'No se pudo leer el informe.'));}
+      } catch(e) {warn(f.name+' — '+(e instanceof Error ? e.message : t('The report could not be read.')));}
     }
     render();
   } finally {busy=false; $('choose').disabled=$('add').disabled=$('save').disabled=$('clear').disabled=false;}
@@ -413,6 +610,11 @@ document.addEventListener('dragover',e=>{e.preventDefault();});
 document.addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('curtain').hidden=true;}});
 document.addEventListener('drop',e=>{e.preventDefault();depth=0;$('curtain').hidden=true;openFiles([...e.dataTransfer.files]);});
 window.addEventListener('resize',resize);
+startLanguage(()=>{
+  for (const o of $('usage').querySelectorAll('optgroup option')) o.textContent=shown(o.value);
+  $('saved').textContent='';
+  render();
+});
 </script>
 </body>
 </html>

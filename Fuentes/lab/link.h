@@ -17,7 +17,7 @@ typedef struct {
 static LinkState ls={.bar=-1,.monitor=true};
 static void linkMsg(const char *fmt,...){
     char msg[144];
-    va_list args;va_start(args,fmt);vsnprintf(msg,sizeof msg,fmt,args);va_end(args);
+    va_list args;va_start(args,fmt);vsnprintf(msg,sizeof msg,tr(fmt),args);va_end(args);
     advise(msg);
 }
 // La orden de patrón solo se deshace si la torreta sigue encendida con
@@ -119,10 +119,10 @@ static void runLinkedProfile(int choice,uint64_t now){
         case BOOST: extraLights(now);break;
         default:break;
     }
-    info("Enlace · %s · torreta previa %d · %d solicitudes",presetName[choice],current,outputs());
-    if(outputs())linkMsg("%s · Activando luces. Num / para ver los controles.",presetName[choice]);
-    else if(current==choice)linkMsg("%s · Torreta %d de 6LS. Num / para controles.",presetName[choice],choice);
-    else linkMsg("%s · Se conserva la torreta de 6LS. Sin grupos adicionales.",presetName[choice]);
+    info("Enlace · %s · torreta previa %d · %d solicitudes",tr(presetName[choice]),current,outputs());
+    if(outputs())linkMsg("%s · Activando luces. Num / para ver los controles.",tr(presetName[choice]));
+    else if(current==choice)linkMsg("%s · Torreta %d de 6LS. Num / para controles.",tr(presetName[choice]),choice);
+    else linkMsg("%s · Se conserva la torreta de 6LS. Sin grupos adicionales.",tr(presetName[choice]));
 }
 static void toggleExtra(int key,uint64_t now){
     if(!targetReady() || !equalRef(myCar(),lab.vehicle))return;
@@ -138,7 +138,7 @@ static void toggleExtra(int key,uint64_t now){
         bool off=lab.output[i].kind && !ls.pair;
         clearTurns();
         if(off)advise("Direccional liberada.");
-        else linkMsg("%s · %s",map[i].name,linkedLight(i,now)?"Solicitada":"No disponible");
+        else linkMsg("%s · %s",tr(map[i].name),tr(linkedLight(i,now)?"Solicitada":"No disponible"));
     }else if(key==VK_NUMPAD0+9){
         bool off=false;
         for(int i=AUXILIARY;i<N;i++)if(lab.output[i].kind){off=true;detachLight(i);}
@@ -147,8 +147,8 @@ static void toggleExtra(int key,uint64_t now){
         else advise("Auxiliares solicitados.");
     }else{
         int i=key==VK_NUMPAD0+6?HIGH_BEAM:key==VK_NUMPAD0+7?FOG_LIGHT:CAB_LIGHT;
-        if(lab.output[i].kind){detachLight(i);linkMsg("%s · Control liberado.",map[i].name);}
-        else linkMsg("%s · %s",map[i].name,linkedLight(i,now)?"Activación solicitada":"Ocupada o no disponible");
+        if(lab.output[i].kind){detachLight(i);linkMsg("%s · Control liberado.",tr(map[i].name));}
+        else linkMsg("%s · %s",tr(map[i].name),tr(linkedLight(i,now)?"Activación solicitada":"Ocupada o no disponible"));
     }
 }
 static void watchLink(uint64_t now){
@@ -235,12 +235,12 @@ static void drawHelp(void){
     drawRect(x,y,w,.291f,DARK);
     drawRect(x,y,w,.003f,MINT);
     char line[92];
-    snprintf(line,sizeof line,"ELS VI  ·  Q  /  %s  ·  %s",ls.monitor?"ENLACE":"MANUAL",
-        ls.pending?presetName[ls.pending]:ls.choice?presetName[ls.choice]:ls.favorite?presetName[ls.favorite]:"Sin perfil");
+    snprintf(line,sizeof line,"ELS VI  ·  Q  /  %s  ·  %s",tr(ls.monitor?"ENLACE":"MANUAL"),
+        tr(ls.pending?presetName[ls.pending]:ls.choice?presetName[ls.choice]:ls.favorite?presetName[ls.favorite]:"Sin perfil"));
     const char *lines[]={line,"1  Respuesta           2  Tránsito","3  Escena                4  Refuerzo",
         "5  Intermitentes       6  Altas","7  Niebla                 8  Cabina","9  Auxiliares            0  Soltar",
         "−  Izquierda             +  Derecha","*  Enlace                 /  Ayuda"};
-    for(size_t i=0;i<COUNT(lines);i++)drawText(lines[i],x+.015f*ratio,y+.016f+.033f*i,.0158f,
+    for(size_t i=0;i<COUNT(lines);i++)drawText(tr(lines[i]),x+.015f*ratio,y+.016f+.033f*i,.0158f,
         !i?MINT:(i==7?STEEL:WHITE),0);
 }
 // Se confirma el encendido real, independientemente del orden de ejecución de 6LS.
@@ -317,10 +317,10 @@ static void trackLights(uint64_t now,int key,bool q,bool reserved){
         choice=key-VK_NUMPAD0;
         ls.favorite=choice;
         bool saved=favoriteSave(model,choice);
-        if(!saved)showNotification(LOG "No se guardó la preferencia. Se usará en esta unidad.");
+        if(!saved)notify("No se guardó la preferencia. Se usará en esta unidad.");
         ls.confirm=0;ls.pause=false;
         if(bar!=1){
-            linkMsg("%s · %s",presetName[choice],ls.monitor?"Listo para la próxima Q.":"Activa el enlace con Num *.");
+            linkMsg("%s · %s",tr(presetName[choice]),tr(ls.monitor?"Listo para la próxima Q.":"Activa el enlace con Num *."));
             return;
         }
         key=0;

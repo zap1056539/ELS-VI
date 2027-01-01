@@ -7,6 +7,7 @@
 #include <string.h>
 #include <wchar.h>
 #include <stdarg.h>
+#include "idiomas.h"
 #ifndef PRUEBAS_LOCALES
 #define WIN32_LEAN_AND_MEAN
 #define UNICODE
@@ -26,11 +27,12 @@
 #define DEST_PREVIO PLUGINS L"\\LeonidaLuces.asi"
 #define DATOS ROOT L"\\ELSVI"
 #define DATOS_PREVIOS ROOT L"\\LeonidaLuces"
+#define ARCHIVO_IDIOMA DATOS L"\\Language.txt"
 #define CARPETA_BAK DATOS L"\\Respaldo"
 #define CARPETA_PREVIA DATOS_PREVIOS L"\\Respaldo"
 #define BAK_NUEVO CARPETA_BAK L"\\ELSVI-1.3.1.bak"
 #define RUTAS_LEGADO(ver) CARPETA_BAK L"\\LeonidaLuces-" ver L".bak", CARPETA_PREVIA L"\\LeonidaLuces-" ver L".bak"
-#define TECLAS L"Q de 6LS • Num 1 a 4 perfiles • Ctrl + F8 laboratorio"
+#define TECLAS tr(L"Q de 6LS • Num 1 a 4 perfiles • Ctrl + F8 laboratorio")
 #define CAPTION L"ELS VI 1.3.1  ·  Tequila"
 #define LENGTH(x) (sizeof(x)/sizeof((x)[0]))
 #define STR1(x) #x
@@ -49,7 +51,7 @@ typedef unsigned char Byte;
 typedef struct { Byte *p; size_t n; } Datos;
 typedef struct { int estado; const wchar_t *titulo; const wchar_t *texto; } Aviso;
 enum { NEUTRO, LISTO, FALLO };
-enum { INSTALAR=101, VERIFICAR, RESTAURAR, RETIRAR, VOLVER_13, VOLVER_12, VOLVER_11, VOLVER_10 };
+enum { INSTALAR=101, VERIFICAR, RESTAURAR, RETIRAR, VOLVER_13, VOLVER_12, VOLVER_11, VOLVER_10, IDIOMA=120 };
 enum { AUSENTE, AJENO, DUPLICADO, IDENTICO, V13, V12, V11, V10, TOTAL_VERSIONES };
 typedef struct { const wchar_t *nombre, *ruta, *rutaPrevia; const char *huella; } Edicion;
 static const Edicion ediciones[TOTAL_VERSIONES]={
@@ -89,7 +91,7 @@ static int clasePorHuella(const char *texto) {
 static const wchar_t *detalle(const wchar_t *formato,...) {
     static wchar_t texto[640];
     va_list args; va_start(args,formato);
-    int n=vswprintf(texto,LENGTH(texto),formato,args);
+    int n=vswprintf(texto,LENGTH(texto),tr(formato),args);
     va_end(args);
     return n>=0 && (size_t)n<LENGTH(texto) ? texto : L"Revisa el archivo de ELS VI en la carpeta plugins.";
 }
@@ -209,7 +211,7 @@ static Aviso publicar(int anterior,int solicitada) {
         return error(cambio ? L"No se completó el cambio. Se restauró la versión anterior y se conservó su respaldo." :
                               L"No se pudo colocar el módulo. Revisa si el destino está ocupado y confirma que el juego siga cerrado.");
     }
-    const wchar_t *teclas=solicitada==IDENTICO ? TECLAS : L"LeonidaLuces.asi • Ctrl + F8 para abrir el laboratorio";
+    const wchar_t *teclas=solicitada==IDENTICO ? TECLAS : tr(L"LeonidaLuces.asi • Ctrl + F8 para abrir el laboratorio");
     if (cambio && !retirarTemporalAnterior(anterior))
         return aviso(LISTO,L"Operación terminada con un aviso",detalle(L"Versión %ls instalada. Quedó un temporal junto al respaldo.\n%ls\n%ls",ver,ruta,teclas));
     if (cambio)
@@ -241,7 +243,7 @@ static Aviso operar(int accion) {
     if (estado==solicitada)
         return aviso(LISTO,accion==VERIFICAR ? L"Archivo y puente verificados" : L"Ya está instalado",
             detalle(L"El archivo coincide con la versión %ls. Entra a una patrulla.\n%ls",ediciones[estado].nombre,
-                    estado==IDENTICO ? TECLAS : L"Pulsa Ctrl + F8 para abrir el laboratorio."));
+                    estado==IDENTICO ? TECLAS : tr(L"Pulsa Ctrl + F8 para abrir el laboratorio.")));
     if (accion==VERIFICAR) {
         if (estado!=AUSENTE)
             return aviso(NEUTRO,L"Versión anterior detectada",detalle(L"Se encontró LeonidaLuces.asi %ls. Pulsa Instalar / Actualizar para respaldarlo e instalar ELS VI 1.3.1. Se conservan tus informes.",ediciones[estado].nombre));
@@ -357,7 +359,7 @@ static const wchar_t *validarPuente(void) {
     free(a.p);
     if (ok) return NULL;
     if (falta) {
-        swprintf(msg,LENGTH(msg),L"El puente de ViceHook no ofrece la función %hs. Revisa la versión de VISE antes de instalar ELS VI.",falta);
+        swprintf(msg,LENGTH(msg),tr(L"El puente de ViceHook no ofrece la función %hs. Revisa la versión de VISE antes de instalar ELS VI."),falta);
         return msg;
     }
     return L"No se pudo validar el puente ViceHook.dll para Windows x64. Revisa si es un archivo local, íntegro y compatible con Tequila.";
@@ -551,11 +553,40 @@ static int retirarTemporalAnterior(int anterior) {
     return version(respaldo)==anterior && version(instalado)==anterior && borrarAlCerrar(instalado);
 }
 
+// Language.txt is shared with the module. Without it, both follow Windows.
+static int idiomaElegido;
+static void leerIdioma(void) {
+    language=langFromWindows(GetUserDefaultUILanguage());
+    HANDLE h=archivo(ARCHIVO_IDIOMA,0);
+    char codigo[2]; DWORD n=0;
+    if (seguro(h,0) && ReadFile(h,codigo,sizeof codigo,&n,NULL) && n==sizeof codigo) {
+        int i=langFromCode(codigo);
+        if (i>=0) language=i;
+    }
+    soltar(&h);
+}
+// Only called after a successful install, when the destination has been checked.
+static int guardarIdioma(void) {
+    HANDLE carpeta=INVALID_HANDLE_VALUE, h=INVALID_HANDLE_VALUE;
+    DWORD n=0;
+    int ok=0;
+    if (abrirCarpetaBak(DATOS,&carpeta)) {
+        h=CreateFileW(ARCHIVO_IDIOMA,GENERIC_READ|GENERIC_WRITE,0,NULL,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OPEN_REPARSE_POINT,NULL);
+        ok=seguro(h,0) && WriteFile(h,langCodes[language],2,&n,NULL) && n==2 && SetEndOfFile(h);
+    }
+    soltar(&h);
+    soltar(&carpeta);
+    return ok;
+}
+
 // Interfaz Win32. Las acciones se ejecutan únicamente al pulsar un botón.
-static Aviso estado={NEUTRO,L"Perfiles de iluminación para patrullas",L"Extrae todo el ZIP y cierra el juego y Tequila. Si tienes el laboratorio 1.0.0 a 1.3.0, se respaldará antes de instalar ELS VI. Tus informes se conservan."};
+static const wchar_t *const nombresIdioma[LANG_COUNT]={L"Español",L"English",L"Deutsch",L"Français",L"Português"};
+static const wchar_t *const nombres[]={L"Instalar / Actualizar",L"Verificar",L"Restaurar",L"Desinstalar"};
+#define AVISO_INICIAL {NEUTRO,L"Perfiles de iluminación para patrullas",L"Extrae todo el ZIP y cierra el juego y Tequila. Si tienes el laboratorio 1.0.0 a 1.3.0, se respaldará antes de instalar ELS VI. Tus informes se conservan."}
+static Aviso estado=AVISO_INICIAL;
 static int dpi=96;
 static HFONT tipografia[6];
-static HWND botones[4];
+static HWND botones[4], botonIdioma;
 static int px(int valor){ return MulDiv(valor,dpi,96); }
 static COLORREF color(int hex){return RGB((hex>>16)&255,(hex>>8)&255,hex&255);}
 static void fondo(HDC dc,int x,int y,int w,int h,int tono){
@@ -569,7 +600,7 @@ static void texto(HDC dc,int x,int y,int w,int h,int fuente,int tono,const wchar
     HFONT anterior=SelectObject(dc,tipografia[fuente]);
     SetTextColor(dc,color(tono));
     SetBkMode(dc,TRANSPARENT);
-    DrawTextW(dc,s,-1,&r,DT_WORDBREAK|DT_NOPREFIX);
+    DrawTextW(dc,tr(s),-1,&r,DT_WORDBREAK|DT_NOPREFIX);
     SelectObject(dc,anterior);
 }
 static void dibujar(HDC dc) {
@@ -613,14 +644,15 @@ static LRESULT CALLBACK manejar(HWND w,UINT evento,WPARAM a,LPARAM b){
                 tipografia[i]=CreateFontW(-px(tamanos[i]),0,0,0,i==2 || i>=4 ? FW_NORMAL : FW_SEMIBOLD,
                     FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,
                     DEFAULT_PITCH,i==2 ? L"Consolas" : L"Segoe UI");
-            const wchar_t *nombres[]={L"Instalar / Actualizar",L"Verificar",L"Restaurar",L"Desinstalar"};
             const int inicio[]={29,231,346,485},ancho[]={192,105,129,140};
             for(int j=0;j<4;j++){
-                botones[j]=CreateWindowExW(0,L"BUTTON",nombres[j],WS_TABSTOP|WS_VISIBLE|WS_CHILD|BS_OWNERDRAW,
+                botones[j]=CreateWindowExW(0,L"BUTTON",tr(nombres[j]),WS_TABSTOP|WS_VISIBLE|WS_CHILD|BS_OWNERDRAW,
                     px(inicio[j]),px(332),px(ancho[j]),px(44),w,(HMENU)(INT_PTR)(INSTALAR+j),GetModuleHandleW(NULL),NULL);
                 if (!botones[j]) return -1;
             }
-            return 0;
+            botonIdioma=CreateWindowExW(0,L"BUTTON",nombresIdioma[language],WS_TABSTOP|WS_VISIBLE|WS_CHILD|BS_OWNERDRAW,
+                px(520),px(16),px(105),px(28),w,(HMENU)(INT_PTR)IDIOMA,GetModuleHandleW(NULL),NULL);
+            return botonIdioma ? 0 : -1;
         }
         case WM_ERASEBKGND: return 1;
         case WM_PAINT: {
@@ -642,31 +674,54 @@ static LRESULT CALLBACK manejar(HWND w,UINT evento,WPARAM a,LPARAM b){
                 if(f==NULL || GetParent(f)!=w) return 0;
                 id=GetDlgCtrlID(f);
             }
+            if (id==IDIOMA && HIWORD(a)==BN_CLICKED) {
+                HMENU menu=CreatePopupMenu();
+                RECT r;
+                if (!menu) return 0;
+                for (int i=0;i<LANG_COUNT;i++)
+                    AppendMenuW(menu,MF_STRING|(i==language ? MF_CHECKED : 0),(UINT_PTR)(i+1),nombresIdioma[i]);
+                GetWindowRect(botonIdioma,&r);
+                int i=TrackPopupMenuEx(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_LEFTALIGN,r.left,r.bottom,w,NULL);
+                DestroyMenu(menu);
+                if (!i) return 0;
+                language=i-1;
+                idiomaElegido=1;
+                estado=(Aviso)AVISO_INICIAL;
+                SetWindowTextW(botonIdioma,nombresIdioma[language]);
+                for (int j=0;j<4;j++) SetWindowTextW(botones[j],tr(nombres[j]));
+                InvalidateRect(w,NULL,FALSE);
+                return 0;
+            }
             if (id<INSTALAR || id>RETIRAR || HIWORD(a)!=BN_CLICKED) return 0;
             if (id==RESTAURAR) {
                 HMENU menu=CreatePopupMenu();
                 if (!menu) return 0;
                 RECT r;
                 if (!GetWindowRect(botones[RESTAURAR-INSTALAR],&r) ||
-                    !AppendMenuW(menu,MF_STRING,VOLVER_13,L"Volver al laboratorio 1.3.0") ||
-                    !AppendMenuW(menu,MF_STRING,VOLVER_12,L"Volver al laboratorio 1.2.0") ||
-                    !AppendMenuW(menu,MF_STRING,VOLVER_11,L"Volver al laboratorio 1.1.0") ||
-                    !AppendMenuW(menu,MF_STRING,VOLVER_10,L"Volver al laboratorio 1.0.0")) {
+                    !AppendMenuW(menu,MF_STRING,VOLVER_13,tr(L"Volver al laboratorio 1.3.0")) ||
+                    !AppendMenuW(menu,MF_STRING,VOLVER_12,tr(L"Volver al laboratorio 1.2.0")) ||
+                    !AppendMenuW(menu,MF_STRING,VOLVER_11,tr(L"Volver al laboratorio 1.1.0")) ||
+                    !AppendMenuW(menu,MF_STRING,VOLVER_10,tr(L"Volver al laboratorio 1.0.0"))) {
                     DestroyMenu(menu); return 0;
                 }
                 id=TrackPopupMenuEx(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_LEFTALIGN,r.left,r.bottom,w,NULL);
                 DestroyMenu(menu);
                 if (!edicionAnterior(id)) return 0;
                 wchar_t pregunta[256];
-                int n=swprintf(pregunta,LENGTH(pregunta),L"¿Quieres restaurar LeonidaLuces.asi %ls desde su respaldo? Se respaldará el módulo instalado y se conservarán los informes y perfiles.",
+                int n=swprintf(pregunta,LENGTH(pregunta),tr(L"¿Quieres restaurar LeonidaLuces.asi %ls desde su respaldo? Se respaldará el módulo instalado y se conservarán los informes y perfiles."),
                         ediciones[edicionAnterior(id)].nombre);
                 if (n<=0 || (size_t)n>=LENGTH(pregunta) ||
                     MessageBoxW(w,pregunta,CAPTION,MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)!=IDYES) return 0;
             }
-            if (id==RETIRAR && MessageBoxW(w,L"¿Quieres quitar ELS VI 1.3.1 de Tequila? Se conservarán los informes, perfiles, respaldos y demás complementos.",
+            if (id==RETIRAR && MessageBoxW(w,tr(L"¿Quieres quitar ELS VI 1.3.1 de Tequila? Se conservarán los informes, perfiles, respaldos y demás complementos."),
                     CAPTION,MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)!=IDYES) return 0;
             HCURSOR previo=SetCursor(LoadCursorW(NULL,IDC_WAIT));
             estado=ejecutar(id);
+            if (id==INSTALAR && estado.estado==LISTO && idiomaElegido) {
+                if (guardarIdioma()) idiomaElegido=0;
+                else estado=aviso(LISTO,L"Operación terminada con un aviso",
+                    detalle(L"El módulo está instalado, pero no se pudo guardar el idioma en\n%ls\nSe usará el idioma de Windows.",ARCHIVO_IDIOMA));
+            }
             SetCursor(previo);
             InvalidateRect(w,NULL,FALSE);
             return 0;
@@ -681,6 +736,7 @@ static LRESULT CALLBACK manejar(HWND w,UINT evento,WPARAM a,LPARAM b){
 int WINAPI WinMain(HINSTANCE instancia,HINSTANCE previa,LPSTR argumentos,int modo) {
     (void)previa; (void)argumentos;
     SetProcessDPIAware();
+    leerIdioma();
     HDC pantalla=GetDC(NULL);
     if (pantalla) { dpi=GetDeviceCaps(pantalla,LOGPIXELSX); ReleaseDC(NULL,pantalla); }
     RECT espacio={0};
@@ -702,7 +758,7 @@ int WINAPI WinMain(HINSTANCE instancia,HINSTANCE previa,LPSTR argumentos,int mod
     HWND ventana=CreateWindowExW(0,clase.lpszClassName,CAPTION,estilo,
         (espacio.left+espacio.right-w)/2,(espacio.top+espacio.bottom-h)/2,w,h,NULL,NULL,instancia,NULL);
     if (!ventana) {
-        MessageBoxW(NULL,L"No se pudo abrir el instalador de ELS VI.",CAPTION,MB_ICONERROR);
+        MessageBoxW(NULL,tr(L"No se pudo abrir el instalador de ELS VI."),CAPTION,MB_ICONERROR);
         return 2;
     }
     ShowWindow(ventana,modo);

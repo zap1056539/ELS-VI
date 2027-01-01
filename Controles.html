@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es-419">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Luces de patrulla · Guía de ELS VI 1.3.1</title>
+<title>Patrol car lights · ELS VI 1.3.1 guide</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#081421;--panel:#0f2032;--line:#294258;--ink:#f3f8ff;--muted:#b3c7db;--mint:#77ebc9;--blue:#94c8ff;--gold:#ffd392;--gap:10px}
@@ -22,6 +22,9 @@ header{padding:20px 0;border-bottom:1px solid var(--line)}
 .brand svg{color:var(--mint)}
 .brand span{font:600 12px/1.5 "Segoe UI",sans-serif;color:var(--muted);letter-spacing:.04em;border-left:1px solid var(--line);padding-left:13px}
 .printer{gap:9px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:14px;font-weight:600}
+.tools-right{display:flex;gap:10px;align-items:center}
+#language{font:inherit;font-size:14px;font-weight:600;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+#language:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .printer:hover{border-color:var(--mint)}
 h1,h2,p,dl,dt,dd{margin:0}
 h1{font-size:clamp(32px,4.2vw,48px);line-height:1.07;letter-spacing:-.045em;font-weight:720}
@@ -104,7 +107,7 @@ footer strong{color:var(--ink);font-weight:600}
  .brand{letter-spacing:.04em;gap:8px;font-size:13px}
  .brand span{display:none}
  .brand svg{width:28px}
- .printer{font-size:13px;padding:6px 9px;gap:6px}
+ .printer,#language{font-size:13px;padding:6px 9px;gap:6px}
  .subhead{margin:15px 0}
  .subhead p{font-size:14px}
  h1{font-size:31px}
@@ -131,7 +134,7 @@ footer strong{color:var(--ink);font-weight:600}
 @media print{
  :root{color-scheme:light;--ink:#081421;--muted:#23384b;--line:#8696a5;--panel:white;--bg:white;--mint:#005641;--blue:#124576;--gold:#714300}
  body,main{margin:0;width:auto;max-width:none;font-size:10pt}
- .printer,.detail,.screen-only{display:none}
+ .printer,#language,.detail,.screen-only{display:none}
  button:focus-visible{outline:none}
  .print-only{display:block}
  header{padding:0 0 3mm}
@@ -171,79 +174,202 @@ footer strong{color:var(--ink);font-weight:600}
 <main>
 <header>
 <div class="brand"><svg width="36" height="33" viewBox="0 0 36 33" aria-hidden="true"><path d="M4 29h28M7 24h22l-2-10a4 4 0 0 0-4-3H13a4 4 0 0 0-4 3zM18 2v4M5 6l3 3M31 6l-3 3M2 16h3M31 16h3M14 16l-1 4"/></svg>ELS VI <span>TEQUILA · 1.3.1</span></div>
-<button class="printer" id="print" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>Imprimir guía</button>
+<div class="tools-right"><select id="language" aria-label="Language"></select>
+<button class="printer" id="print" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>Print guide</button></div>
 </header>
 <div class="subhead">
-<h1>Luces de patrulla</h1>
-<p>Activa <strong>Bloq Num</strong> y usa el teclado numérico. <span class="screen-only">Haz clic o presiona una tecla para consultar su función.</span></p>
+<h1>Patrol car lights</h1>
+<p>Turn on <strong>Num Lock</strong> and use the numeric keypad. <span class="screen-only">Click or press a key to see what it does.</span></p>
 </div>
 <div class="layout">
-<section class="keyboard" aria-label="Teclado numérico de PC">
+<section class="keyboard" aria-label="PC numeric keypad">
 <div class="pad">
-<div class="key lock"><strong>Bloq Num</strong><span>Activado</span></div>
-<button class="key" data-code="NumpadDivide" data-head="Ayuda en el juego" data-desc="Muestra u oculta el recordatorio breve de las teclas mientras juegas."><strong>/</strong><span>Ayuda</span></button>
-<button class="key" data-code="NumpadMultiply" data-head="Enlace automático" data-desc="Activa o desactiva el enlace entre la torreta y el perfil elegido. El cambio dura esta sesión."><strong>*</strong><span>Enlace auto.</span></button>
-<button class="key extra" data-code="NumpadSubtract" data-head="Direccional izquierda" data-desc="Con la torreta encendida, controla la direccional del lado izquierdo si la patrulla la tiene disponible."><strong>−</strong><span>Izquierda</span></button>
-<button class="key extra" data-code="Numpad7" data-head="Luces de niebla" data-desc="Con la torreta encendida, controla los faros de niebla disponibles en esta unidad."><strong>7</strong><span>Niebla</span></button>
-<button class="key extra" data-code="Numpad8" data-head="Luz de cabina" data-desc="Con la torreta encendida, controla la iluminación interior si el modelo cuenta con ese grupo."><strong>8</strong><span>Cabina</span></button>
-<button class="key extra" data-code="Numpad9" data-head="Luces auxiliares" data-desc="Con la torreta encendida, controla solo los auxiliares con lectura confirmada que marcaste como visibles en este modelo."><strong>9</strong><span>Auxiliares</span></button>
-<button class="key extra plus" data-code="NumpadAdd" data-head="Direccional derecha" data-desc="Con la torreta encendida, controla la direccional del lado derecho si la patrulla la tiene disponible."><strong>+</strong><span>Derecha</span></button>
-<button class="key profile" data-code="Numpad4" data-head="Refuerzo" data-desc="Solicita torreta y auxiliares. Solo incluye los auxiliares con lectura confirmada que marcaste como visibles."><strong>4</strong><span>Refuerzo</span></button>
-<button class="key extra" data-code="Numpad5" data-head="Intermitentes" data-desc="Con la torreta encendida, controla las dos direccionales juntas cuando ambas están disponibles."><strong>5</strong><span>Intermitentes</span></button>
-<button class="key extra" data-code="Numpad6" data-head="Luces altas" data-desc="Con la torreta encendida, controla las luces altas de la patrulla cuando el grupo está disponible."><strong>6</strong><span>Altas</span></button>
-<button class="key profile" data-code="Numpad1" data-head="Respuesta" data-desc="Solicita solo la torreta. Elige este perfil antes o después de encenderla con Q." aria-pressed="true"><strong>1</strong><span>Respuesta</span></button>
-<button class="key profile" data-code="Numpad2" data-head="Tránsito" data-desc="Solicita torreta e intermitentes. Ambas direccionales deben estar disponibles para activarse juntas."><strong>2</strong><span>Tránsito</span></button>
-<button class="key profile" data-code="Numpad3" data-head="Escena" data-desc="Solicita torreta, luces altas y faros de niebla. Cada grupo depende del equipamiento de la patrulla."><strong>3</strong><span>Escena</span></button>
-<div class="key enter"><strong>Enter</strong><span>Sin asignar</span></div>
-<button class="key release zero" data-code="Numpad0" data-head="Soltar controles" data-desc="Devuelve el control sin apagar la torreta de 6LS. El perfil queda en pausa hasta que vuelvas a encenderla o elijas un perfil."><strong>0</strong><span>Soltar controles</span></button>
-<div class="key"><strong>.</strong><span>Sin asignar</span></div>
+<div class="key lock"><strong>Num Lock</strong><span>On</span></div>
+<button class="key" data-code="NumpadDivide" data-head="In-game help" data-desc="Shows or hides the short key reminder while you play."><strong>/</strong><span>Help</span></button>
+<button class="key" data-code="NumpadMultiply" data-head="Automatic link" data-desc="Turns the link between the lightbar and the chosen profile on or off. The change lasts for this session."><strong>*</strong><span>Auto link</span></button>
+<button class="key extra" data-code="NumpadSubtract" data-head="Left turn signal" data-desc="With the lightbar on, controls the left turn signal if the vehicle has one available."><strong>−</strong><span>Left</span></button>
+<button class="key extra" data-code="Numpad7" data-head="Fog lights" data-desc="With the lightbar on, controls the fog lights available on this vehicle."><strong>7</strong><span>Fog</span></button>
+<button class="key extra" data-code="Numpad8" data-head="Cabin light" data-desc="With the lightbar on, controls the interior light if the model has that group."><strong>8</strong><span>Cabin</span></button>
+<button class="key extra" data-code="Numpad9" data-head="Auxiliary lights" data-desc="With the lightbar on, controls only the auxiliary lights with a confirmed reading that you marked as visible on this model."><strong>9</strong><span>Auxiliary</span></button>
+<button class="key extra plus" data-code="NumpadAdd" data-head="Right turn signal" data-desc="With the lightbar on, controls the right turn signal if the vehicle has one available."><strong>+</strong><span>Right</span></button>
+<button class="key profile" data-code="Numpad4" data-head="Reinforcement" data-desc="Requests lightbar and auxiliary lights. Only includes auxiliary lights with a confirmed reading that you marked as visible."><strong>4</strong><span>Reinforcement</span></button>
+<button class="key extra" data-code="Numpad5" data-head="Hazard lights" data-desc="With the lightbar on, controls both turn signals together when both are available."><strong>5</strong><span>Hazard lights</span></button>
+<button class="key extra" data-code="Numpad6" data-head="High beams" data-desc="With the lightbar on, controls the high beams when that group is available."><strong>6</strong><span>High</span></button>
+<button class="key profile" data-code="Numpad1" data-head="Response" data-desc="Requests the lightbar only. Choose this profile before or after turning it on with Q." aria-pressed="true"><strong>1</strong><span>Response</span></button>
+<button class="key profile" data-code="Numpad2" data-head="Traffic" data-desc="Requests lightbar and hazard lights. Both turn signals must be available to turn on together."><strong>2</strong><span>Traffic</span></button>
+<button class="key profile" data-code="Numpad3" data-head="Scene" data-desc="Requests lightbar, high beams and fog lights. Each group depends on the vehicle's equipment."><strong>3</strong><span>Scene</span></button>
+<div class="key enter"><strong>Enter</strong><span>Not assigned</span></div>
+<button class="key release zero" data-code="Numpad0" data-head="Release controls" data-desc="Returns control without turning off the 6LS lightbar. The profile stays paused until you turn the lightbar on again or choose a profile."><strong>0</strong><span>Release controls</span></button>
+<div class="key"><strong>.</strong><span>Not assigned</span></div>
 </div>
-<div class="legend"><span class="profile">Perfiles</span><span class="extra">Luces extra</span><span class="release">Liberar</span></div>
+<div class="legend"><span class="profile">Profiles</span><span class="extra">Extra lights</span><span class="release">Release</span></div>
 </section>
-<section class="controls" aria-label="Uso en el juego">
+<section class="controls" aria-label="In-game use">
 <div class="quick">
-<button class="toggle" data-code="KeyQ" data-head="Torreta de 6LS" data-desc="Q es la tecla predeterminada de 6LS. Con el enlace activo, al encender la torreta se aplica el último perfil elegido para este modelo.">Q</button>
-<div><h2>Torreta de 6LS</h2><p>Con el enlace activo, Q enciende la torreta con el último perfil elegido para ese modelo. Vuelve a pulsar Q para apagarla.</p></div>
+<button class="toggle" data-code="KeyQ" data-head="6LS lightbar" data-desc="Q is the default 6LS key. With the link on, turning on the lightbar applies the last profile chosen for this model.">Q</button>
+<div><h2>6LS lightbar</h2><p>With the link on, Q turns on the lightbar with the last profile chosen for that model. Press Q again to turn it off.</p></div>
 </div>
 <div class="instructions">
-<div class="keyrow profile"><b>1 a 4</b><p>Elige un perfil antes o después de encender la torreta.</p></div>
-<div class="keyrow extra"><b>5 a 9<br>− y +</b><p>Con la torreta encendida, pulsa una vez para activar y otra para soltar. El 9 requiere auxiliares visibles con lectura confirmada.</p></div>
-<div class="keyrow release"><b>0</b><p>Suelta los controles sin apagar la torreta. Para volver a usar un perfil, elige uno o apaga y enciende la torreta.</p></div>
+<div class="keyrow profile"><b>1 to 4</b><p>Choose a profile before or after turning on the lightbar.</p></div>
+<div class="keyrow extra"><b><span>5 to 9</span><br><span>− / +</span></b><p>With the lightbar on, press once to turn on and again to release. 9 needs visible auxiliary lights with a confirmed reading.</p></div>
+<div class="keyrow release"><b>0</b><p>Releases the controls without turning off the lightbar. To use a profile again, choose one or turn the lightbar off and on.</p></div>
 </div>
 <div class="detail profile" id="detail" role="status" aria-live="polite" aria-atomic="true">
-<small id="kind">Num 1 · Perfil</small><h2 id="name">Respuesta</h2>
-<p id="description">Solicita solo la torreta. Elige este perfil antes o después de encenderla con Q.</p>
+<small id="kind">Num 1 · Profile</small><h2 id="name">Response</h2>
+<p id="description">Requests the lightbar only. Choose this profile before or after turning it on with Q.</p>
 </div>
 <div class="cheat">
-<button class="shortcut" data-code="CtrlF8" data-head="Laboratorio" data-desc="Muestra u oculta el panel donde puedes explorar y probar los grupos de luces de cada patrulla."><kbd class="combo">Ctrl + F8</kbd> Laboratorio</button>
-<button class="shortcut" data-code="CtrlEnd" data-head="Liberar el control" data-desc="Suelta los controles del laboratorio incluso cuando el panel está oculto. Para apagar la torreta de 6LS, usa Q."><kbd class="combo">Ctrl + Fin</kbd> Soltar controles</button>
+<button class="shortcut" data-code="CtrlF8" data-head="Light lab" data-desc="Shows or hides the panel where you can explore and test the light groups of each vehicle."><kbd class="combo">Ctrl + F8</kbd> Light lab</button>
+<button class="shortcut" data-code="CtrlEnd" data-head="Release control" data-desc="Releases the lab controls even when the panel is hidden. Use Q to turn off the 6LS lightbar."><kbd class="combo">Ctrl + End</kbd> Release controls</button>
 </div>
 </section>
 </div>
 <section class="print-only">
-<h2>Perfiles y funciones especiales</h2>
+<h2>Profiles and special functions</h2>
 <dl>
-<dt>1 · Respuesta</dt><dd>Solo torreta.</dd>
-<dt>2 · Tránsito</dt><dd>Torreta y ambas direccionales si están disponibles.</dd>
-<dt>3 · Escena</dt><dd>Torreta, luces altas y faros de niebla disponibles.</dd>
-<dt>4 · Refuerzo</dt><dd>Torreta y auxiliares confirmados que marcaste como visibles.</dd>
-<dt>0 · Soltar</dt><dd>Pausa el perfil hasta el siguiente encendido o una nueva elección.</dd>
-<dt>* · Enlace</dt><dd>Activa o desactiva el enlace automático durante esta sesión.</dd>
-<dt>/ · Ayuda</dt><dd>Muestra u oculta la guía breve dentro del juego.</dd>
+<dt>1 · Response</dt><dd>Lightbar only.</dd>
+<dt>2 · Traffic</dt><dd>Lightbar and both turn signals if available.</dd>
+<dt>3 · Scene</dt><dd>Lightbar, high beams and fog lights, where available.</dd>
+<dt>4 · Reinforcement</dt><dd>Lightbar and confirmed auxiliary lights that you marked as visible.</dd>
+<dt>0 · Release</dt><dd>Pauses the profile until the lightbar is turned on again or you choose a profile.</dd>
+<dt>* · Link</dt><dd>Turns the automatic link on or off for this session.</dd>
+<dt>/ · Help</dt><dd>Shows or hides the short in-game guide.</dd>
 </dl>
 </section>
 <footer>
-<p><strong>Los números de la fila superior siguen controlando las sirenas de 6LS.</strong> Cada modelo tiene sus propios grupos de luces. Comprueba el efecto visual en la patrulla.</p>
-<p>Esta guía solo muestra los controles. Las teclas que pulses aquí no envían órdenes al juego.</p>
+<p><strong>The number row above the letters still controls the 6LS sirens.</strong> Each model has its own light groups. Check the visual effect on the vehicle.</p>
+<p>This guide only shows the controls. Keys pressed here send nothing to the game.</p>
 </footer>
 </main>
+<script type="application/json" id="texts">{
+"Patrol car lights · ELS VI 1.3.1 guide":{"es": "Luces de patrulla · Guía de ELS VI 1.3.1", "de": "Streifenwagen-Licht · ELS VI 1.3.1", "fr": "Feux de patrouille · Guide ELS VI 1.3.1", "pt": "Luzes de viatura · Guia do ELS VI 1.3.1"},
+"Print guide":{"es": "Imprimir guía", "de": "Drucken", "fr": "Imprimer", "pt": "Imprimir guia"},
+"Language":{"es": "Idioma", "de": "Sprache", "fr": "Langue", "pt": "Idioma"},
+"Patrol car lights":{"es": "Luces de patrulla", "de": "Streifenwagen-Licht", "fr": "Feux de patrouille", "pt": "Luzes de viatura"},
+"Turn on":{"es": "Activa", "de": "Aktiviere", "fr": "Activez", "pt": "Ative o"},
+"Num Lock":{"es": "Bloq Num", "de": "Num-Taste", "fr": "Verr Num", "pt": "Num Lock"},
+"and use the numeric keypad.":{"es": "y usa el teclado numérico.", "de": "und nutze den Ziffernblock.", "fr": "et utilisez le pavé numérique.", "pt": "e use o teclado numérico."},
+"Click or press a key to see what it does.":{"es": "Haz clic o presiona una tecla para consultar su función.", "de": "Klicke oder drücke eine Taste, um ihre Funktion zu sehen.", "fr": "Cliquez ou appuyez sur une touche pour voir sa fonction.", "pt": "Clique ou pressione uma tecla para ver sua função."},
+"PC numeric keypad":{"es": "Teclado numérico de PC", "de": "Ziffernblock", "fr": "Pavé numérique", "pt": "Teclado numérico do PC"},
+"On":{"es": "Activado", "de": "An", "fr": "Activé", "pt": "Ativado"},
+"In-game help":{"es": "Ayuda en el juego", "de": "Hilfe im Spiel", "fr": "Aide en jeu", "pt": "Ajuda no jogo"},
+"Shows or hides the short key reminder while you play.":{"es": "Muestra u oculta el recordatorio breve de las teclas mientras juegas.", "de": "Zeigt oder verbirgt die kurze Tastenübersicht im Spiel.", "fr": "Affiche ou masque le rappel des touches pendant le jeu.", "pt": "Mostra ou oculta o lembrete das teclas durante o jogo."},
+"Help":{"es": "Ayuda", "de": "Hilfe", "fr": "Aide", "pt": "Ajuda"},
+"Automatic link":{"es": "Enlace automático", "de": "Automatische Kopplung", "fr": "Liaison automatique", "pt": "Vínculo automático"},
+"Turns the link between the lightbar and the chosen profile on or off. The change lasts for this session.":{"es": "Activa o desactiva el enlace entre la torreta y el perfil elegido. El cambio dura esta sesión.", "de": "Schaltet die Kopplung zwischen Lichtbalken und gewähltem Profil ein oder aus. Gilt für diese Sitzung.", "fr": "Active ou désactive la liaison entre la rampe et le profil choisi. Valable pour cette session.", "pt": "Ativa ou desativa o vínculo entre o giroflex e o perfil escolhido. Vale para esta sessão."},
+"Auto link":{"es": "Enlace auto.", "de": "Kopplung", "fr": "Liaison", "pt": "Vínculo"},
+"Left turn signal":{"es": "Direccional izquierda", "de": "Blinker links", "fr": "Clignotant gauche", "pt": "Seta esquerda"},
+"With the lightbar on, controls the left turn signal if the vehicle has one available.":{"es": "Con la torreta encendida, controla la direccional del lado izquierdo si la patrulla la tiene disponible.", "de": "Steuert bei eingeschaltetem Lichtbalken den linken Blinker, falls verfügbar.", "fr": "Rampe allumée, commande le clignotant gauche s'il est disponible.", "pt": "Com o giroflex ligado, controla a seta esquerda se estiver disponível."},
+"Left":{"es": "Izquierda", "de": "Links", "fr": "Gauche", "pt": "Esquerda"},
+"Fog lights":{"es": "Luces de niebla", "de": "Nebelscheinwerfer", "fr": "Antibrouillards", "pt": "Faróis de neblina"},
+"With the lightbar on, controls the fog lights available on this vehicle.":{"es": "Con la torreta encendida, controla los faros de niebla disponibles en esta unidad.", "de": "Steuert bei eingeschaltetem Lichtbalken die Nebelscheinwerfer des Fahrzeugs.", "fr": "Rampe allumée, commande les antibrouillards disponibles sur ce véhicule.", "pt": "Com o giroflex ligado, controla os faróis de neblina disponíveis neste veículo."},
+"Fog":{"es": "Niebla", "de": "Nebel", "fr": "Brouillard", "pt": "Neblina"},
+"Cabin light":{"es": "Luz de cabina", "de": "Innenlicht", "fr": "Plafonnier", "pt": "Luz da cabine"},
+"With the lightbar on, controls the interior light if the model has that group.":{"es": "Con la torreta encendida, controla la iluminación interior si el modelo cuenta con ese grupo.", "de": "Steuert bei eingeschaltetem Lichtbalken das Innenlicht, falls das Modell diese Gruppe hat.", "fr": "Rampe allumée, commande l'éclairage intérieur si le modèle possède ce groupe.", "pt": "Com o giroflex ligado, controla a luz interna se o modelo tiver esse grupo."},
+"Cabin":{"es": "Cabina", "de": "Innenlicht", "fr": "Plafonnier", "pt": "Cabine"},
+"Auxiliary lights":{"es": "Luces auxiliares", "de": "Zusatzlichter", "fr": "Feux auxiliaires", "pt": "Luzes auxiliares"},
+"With the lightbar on, controls only the auxiliary lights with a confirmed reading that you marked as visible on this model.":{"es": "Con la torreta encendida, controla solo los auxiliares con lectura confirmada que marcaste como visibles en este modelo.", "de": "Steuert bei eingeschaltetem Lichtbalken nur Zusatzlichter mit bestätigtem Messwert, die du bei diesem Modell als sichtbar markiert hast.", "fr": "Rampe allumée, commande seulement les auxiliaires confirmés que vous avez marqués visibles sur ce modèle.", "pt": "Com o giroflex ligado, controla só os auxiliares com leitura confirmada que você marcou como visíveis neste modelo."},
+"Auxiliary":{"es": "Auxiliares", "de": "Zusatz", "fr": "Auxiliaires", "pt": "Auxiliares"},
+"Right turn signal":{"es": "Direccional derecha", "de": "Blinker rechts", "fr": "Clignotant droit", "pt": "Seta direita"},
+"With the lightbar on, controls the right turn signal if the vehicle has one available.":{"es": "Con la torreta encendida, controla la direccional del lado derecho si la patrulla la tiene disponible.", "de": "Steuert bei eingeschaltetem Lichtbalken den rechten Blinker, falls verfügbar.", "fr": "Rampe allumée, commande le clignotant droit s'il est disponible.", "pt": "Com o giroflex ligado, controla a seta direita se estiver disponível."},
+"Right":{"es": "Derecha", "de": "Rechts", "fr": "Droite", "pt": "Direita"},
+"Reinforcement":{"es": "Refuerzo", "de": "Verstärkung", "fr": "Renfort", "pt": "Reforço"},
+"Requests lightbar and auxiliary lights. Only includes auxiliary lights with a confirmed reading that you marked as visible.":{"es": "Solicita torreta y auxiliares. Solo incluye los auxiliares con lectura confirmada que marcaste como visibles.", "de": "Fordert Lichtbalken und Zusatzlichter an, aber nur Zusatzlichter mit bestätigtem Messwert, die du als sichtbar markiert hast.", "fr": "Demande la rampe et les auxiliaires confirmés que vous avez marqués visibles.", "pt": "Solicita giroflex e auxiliares. Inclui só os auxiliares com leitura confirmada que você marcou como visíveis."},
+"Hazard lights":{"es": "Intermitentes", "de": "Warnblinker", "fr": "Feux de détresse", "pt": "Pisca-alerta"},
+"With the lightbar on, controls both turn signals together when both are available.":{"es": "Con la torreta encendida, controla las dos direccionales juntas cuando ambas están disponibles.", "de": "Steuert bei eingeschaltetem Lichtbalken beide Blinker gemeinsam, wenn beide verfügbar sind.", "fr": "Rampe allumée, commande les deux clignotants ensemble s'ils sont disponibles.", "pt": "Com o giroflex ligado, controla as duas setas juntas quando ambas estão disponíveis."},
+"High beams":{"es": "Luces altas", "de": "Fernlicht", "fr": "Feux de route", "pt": "Farol alto"},
+"With the lightbar on, controls the high beams when that group is available.":{"es": "Con la torreta encendida, controla las luces altas de la patrulla cuando el grupo está disponible.", "de": "Steuert bei eingeschaltetem Lichtbalken das Fernlicht, wenn die Gruppe verfügbar ist.", "fr": "Rampe allumée, commande les feux de route si le groupe est disponible.", "pt": "Com o giroflex ligado, controla o farol alto quando o grupo está disponível."},
+"High":{"es": "Altas", "de": "Fernlicht", "fr": "Route", "pt": "Alto"},
+"Response":{"es": "Respuesta", "de": "Einsatz", "fr": "Intervention", "pt": "Resposta"},
+"Requests the lightbar only. Choose this profile before or after turning it on with Q.":{"es": "Solicita solo la torreta. Elige este perfil antes o después de encenderla con Q.", "de": "Fordert nur den Lichtbalken an. Wähle das Profil vor oder nach dem Einschalten mit Q.", "fr": "Demande seulement la rampe. Choisissez ce profil avant ou après l'allumage avec Q.", "pt": "Solicita só o giroflex. Escolha este perfil antes ou depois de ligá-lo com Q."},
+"Traffic":{"es": "Tránsito", "de": "Verkehr", "fr": "Circulation", "pt": "Trânsito"},
+"Requests lightbar and hazard lights. Both turn signals must be available to turn on together.":{"es": "Solicita torreta e intermitentes. Ambas direccionales deben estar disponibles para activarse juntas.", "de": "Fordert Lichtbalken und Warnblinker an. Dafür müssen beide Blinker verfügbar sein.", "fr": "Demande la rampe et les feux de détresse. Les deux clignotants doivent être disponibles.", "pt": "Solicita giroflex e pisca-alerta. As duas setas precisam estar disponíveis."},
+"Scene":{"es": "Escena", "de": "Einsatzort", "fr": "Scène", "pt": "Cena"},
+"Requests lightbar, high beams and fog lights. Each group depends on the vehicle's equipment.":{"es": "Solicita torreta, luces altas y faros de niebla. Cada grupo depende del equipamiento de la patrulla.", "de": "Fordert Lichtbalken, Fernlicht und Nebelscheinwerfer an. Jede Gruppe hängt von der Ausstattung ab.", "fr": "Demande la rampe, les feux de route et les antibrouillards, selon l'équipement du véhicule.", "pt": "Solicita giroflex, farol alto e neblina. Cada grupo depende do equipamento da viatura."},
+"Not assigned":{"es": "Sin asignar", "de": "Nicht belegt", "fr": "Non attribué", "pt": "Sem função"},
+"Release controls":{"es": "Soltar controles", "de": "Freigeben", "fr": "Libérer", "pt": "Soltar controles"},
+"Returns control without turning off the 6LS lightbar. The profile stays paused until you turn the lightbar on again or choose a profile.":{"es": "Devuelve el control sin apagar la torreta de 6LS. El perfil queda en pausa hasta que vuelvas a encenderla o elijas un perfil.", "de": "Gibt die Steuerung zurück, ohne den 6LS-Lichtbalken auszuschalten. Das Profil pausiert, bis du ihn neu einschaltest oder ein Profil wählst.", "fr": "Rend le contrôle sans éteindre la rampe de 6LS. Le profil reste en pause jusqu'au prochain allumage ou choix de profil.", "pt": "Devolve o controle sem desligar o giroflex do 6LS. O perfil fica em pausa até você ligá-lo de novo ou escolher um perfil."},
+"Profiles":{"es": "Perfiles", "de": "Profile", "fr": "Profils", "pt": "Perfis"},
+"Extra lights":{"es": "Luces extra", "de": "Zusätzliche Lichter", "fr": "Feux supplémentaires", "pt": "Luzes extras"},
+"Release":{"es": "Liberar", "de": "Freigeben", "fr": "Libérer", "pt": "Liberar"},
+"In-game use":{"es": "Uso en el juego", "de": "Verwendung im Spiel", "fr": "Utilisation en jeu", "pt": "Uso no jogo"},
+"6LS lightbar":{"es": "Torreta de 6LS", "de": "6LS-Lichtbalken", "fr": "Rampe de 6LS", "pt": "Giroflex do 6LS"},
+"Q is the default 6LS key. With the link on, turning on the lightbar applies the last profile chosen for this model.":{"es": "Q es la tecla predeterminada de 6LS. Con el enlace activo, al encender la torreta se aplica el último perfil elegido para este modelo.", "de": "Q ist die Standardtaste von 6LS. Bei aktiver Kopplung gilt beim Einschalten das zuletzt für dieses Modell gewählte Profil.", "fr": "Q est la touche par défaut de 6LS. Avec la liaison active, l'allumage applique le dernier profil choisi pour ce modèle.", "pt": "Q é a tecla padrão do 6LS. Com o vínculo ativo, ao ligar o giroflex é aplicado o último perfil escolhido para este modelo."},
+"With the link on, Q turns on the lightbar with the last profile chosen for that model. Press Q again to turn it off.":{"es": "Con el enlace activo, Q enciende la torreta con el último perfil elegido para ese modelo. Vuelve a pulsar Q para apagarla.", "de": "Bei aktiver Kopplung schaltet Q den Lichtbalken mit dem zuletzt gewählten Profil ein. Drücke Q erneut zum Ausschalten.", "fr": "Avec la liaison active, Q allume la rampe avec le dernier profil choisi pour ce modèle. Appuyez encore sur Q pour l'éteindre.", "pt": "Com o vínculo ativo, Q liga o giroflex com o último perfil escolhido para o modelo. Pressione Q de novo para desligar."},
+"1 to 4":{"es": "1 a 4", "de": "1 bis 4", "fr": "1 à 4", "pt": "1 a 4"},
+"Choose a profile before or after turning on the lightbar.":{"es": "Elige un perfil antes o después de encender la torreta.", "de": "Wähle ein Profil vor oder nach dem Einschalten des Lichtbalkens.", "fr": "Choisissez un profil avant ou après l'allumage de la rampe.", "pt": "Escolha um perfil antes ou depois de ligar o giroflex."},
+"5 to 9":{"es": "5 a 9", "de": "5 bis 9", "fr": "5 à 9", "pt": "5 a 9"},
+"− / +":{"es": "− y +", "de": "− / +", "fr": "− et +", "pt": "− e +"},
+"With the lightbar on, press once to turn on and again to release. 9 needs visible auxiliary lights with a confirmed reading.":{"es": "Con la torreta encendida, pulsa una vez para activar y otra para soltar. El 9 requiere auxiliares visibles con lectura confirmada.", "de": "Bei eingeschaltetem Lichtbalken einmal drücken zum Einschalten, erneut zum Freigeben. Die 9 braucht sichtbare Zusatzlichter mit bestätigtem Messwert.", "fr": "Rampe allumée, appuyez une fois pour activer et une autre pour libérer. Le 9 exige des auxiliaires visibles et confirmés.", "pt": "Com o giroflex ligado, pressione uma vez para ativar e outra para soltar. O 9 exige auxiliares visíveis com leitura confirmada."},
+"Releases the controls without turning off the lightbar. To use a profile again, choose one or turn the lightbar off and on.":{"es": "Suelta los controles sin apagar la torreta. Para volver a usar un perfil, elige uno o apaga y enciende la torreta.", "de": "Gibt die Steuerung frei, ohne den Lichtbalken auszuschalten. Für ein Profil wähle eines oder schalte den Lichtbalken aus und ein.", "fr": "Libère les contrôles sans éteindre la rampe. Pour reprendre un profil, choisissez-en un ou éteignez puis rallumez la rampe.", "pt": "Solta os controles sem desligar o giroflex. Para usar um perfil de novo, escolha um ou desligue e ligue o giroflex."},
+"Num 1 · Profile":{"es": "Num 1 · Perfil", "de": "Num 1 · Profil", "fr": "Num 1 · Profil", "pt": "Num 1 · Perfil"},
+"Light lab":{"es": "Laboratorio", "de": "Lichtlabor", "fr": "Laboratoire", "pt": "Laboratório"},
+"Shows or hides the panel where you can explore and test the light groups of each vehicle.":{"es": "Muestra u oculta el panel donde puedes explorar y probar los grupos de luces de cada patrulla.", "de": "Zeigt oder verbirgt das Fenster zum Erkunden und Testen der Lichtgruppen jedes Fahrzeugs.", "fr": "Affiche ou masque le panneau pour explorer et tester les groupes de feux de chaque véhicule.", "pt": "Mostra ou oculta o painel para explorar e testar os grupos de luzes de cada viatura."},
+"Release control":{"es": "Liberar el control", "de": "Steuerung freigeben", "fr": "Rendre le contrôle", "pt": "Liberar o controle"},
+"Releases the lab controls even when the panel is hidden. Use Q to turn off the 6LS lightbar.":{"es": "Suelta los controles del laboratorio incluso cuando el panel está oculto. Para apagar la torreta de 6LS, usa Q.", "de": "Gibt die Laborsteuerung frei, auch bei verborgenem Fenster. Den 6LS-Lichtbalken schaltest du mit Q aus.", "fr": "Libère les contrôles du laboratoire même si le panneau est masqué. Pour éteindre la rampe de 6LS, utilisez Q.", "pt": "Solta os controles do laboratório mesmo com o painel oculto. Para desligar o giroflex do 6LS, use Q."},
+"Ctrl + F8":{"es": "Ctrl + F8", "de": "Strg + F8", "fr": "Ctrl + F8", "pt": "Ctrl + F8"},
+"Ctrl + End":{"es": "Ctrl + Fin", "de": "Strg + Ende", "fr": "Ctrl + Fin", "pt": "Ctrl + End"},
+"Profiles and special functions":{"es": "Perfiles y funciones especiales", "de": "Profile und Sonderfunktionen", "fr": "Profils et fonctions spéciales", "pt": "Perfis e funções especiais"},
+"1 · Response":{"es": "1 · Respuesta", "de": "1 · Einsatz", "fr": "1 · Intervention", "pt": "1 · Resposta"},
+"Lightbar only.":{"es": "Solo torreta.", "de": "Nur Lichtbalken.", "fr": "Rampe seule.", "pt": "Só giroflex."},
+"2 · Traffic":{"es": "2 · Tránsito", "de": "2 · Verkehr", "fr": "2 · Circulation", "pt": "2 · Trânsito"},
+"Lightbar and both turn signals if available.":{"es": "Torreta y ambas direccionales si están disponibles.", "de": "Lichtbalken und beide Blinker, falls verfügbar.", "fr": "Rampe et les deux clignotants s'ils sont disponibles.", "pt": "Giroflex e as duas setas, se disponíveis."},
+"3 · Scene":{"es": "3 · Escena", "de": "3 · Einsatzort", "fr": "3 · Scène", "pt": "3 · Cena"},
+"Lightbar, high beams and fog lights, where available.":{"es": "Torreta, luces altas y faros de niebla disponibles.", "de": "Lichtbalken, Fernlicht und Nebelscheinwerfer, soweit verfügbar.", "fr": "Rampe, feux de route et antibrouillards disponibles.", "pt": "Giroflex, farol alto e neblina disponíveis."},
+"4 · Reinforcement":{"es": "4 · Refuerzo", "de": "4 · Verstärkung", "fr": "4 · Renfort", "pt": "4 · Reforço"},
+"Lightbar and confirmed auxiliary lights that you marked as visible.":{"es": "Torreta y auxiliares confirmados que marcaste como visibles.", "de": "Lichtbalken und bestätigte Zusatzlichter, die du als sichtbar markiert hast.", "fr": "Rampe et auxiliaires confirmés que vous avez marqués visibles.", "pt": "Giroflex e auxiliares confirmados que você marcou como visíveis."},
+"0 · Release":{"es": "0 · Soltar", "de": "0 · Freigeben", "fr": "0 · Libérer", "pt": "0 · Soltar"},
+"Pauses the profile until the lightbar is turned on again or you choose a profile.":{"es": "Pausa el perfil hasta el siguiente encendido o una nueva elección.", "de": "Pausiert das Profil bis zum nächsten Einschalten oder einer neuen Auswahl.", "fr": "Met le profil en pause jusqu'au prochain allumage ou choix.", "pt": "Pausa o perfil até ligar de novo ou fazer nova escolha."},
+"* · Link":{"es": "* · Enlace", "de": "* · Kopplung", "fr": "* · Liaison", "pt": "* · Vínculo"},
+"Turns the automatic link on or off for this session.":{"es": "Activa o desactiva el enlace automático durante esta sesión.", "de": "Schaltet die automatische Kopplung für diese Sitzung ein oder aus.", "fr": "Active ou désactive la liaison automatique pour cette session.", "pt": "Ativa ou desativa o vínculo automático nesta sessão."},
+"/ · Help":{"es": "/ · Ayuda", "de": "/ · Hilfe", "fr": "/ · Aide", "pt": "/ · Ajuda"},
+"Shows or hides the short in-game guide.":{"es": "Muestra u oculta la guía breve dentro del juego.", "de": "Zeigt oder verbirgt die Kurzhilfe im Spiel.", "fr": "Affiche ou masque l'aide rapide en jeu.", "pt": "Mostra ou oculta o guia rápido no jogo."},
+"The number row above the letters still controls the 6LS sirens.":{"es": "Los números de la fila superior siguen controlando las sirenas de 6LS.", "de": "Die obere Zahlenreihe steuert weiterhin die 6LS-Sirenen.", "fr": "La rangée de chiffres du haut commande toujours les sirènes de 6LS.", "pt": "Os números da fileira superior continuam controlando as sirenes do 6LS."},
+"Each model has its own light groups. Check the visual effect on the vehicle.":{"es": "Cada modelo tiene sus propios grupos de luces. Comprueba el efecto visual en la patrulla.", "de": "Jedes Modell hat eigene Lichtgruppen. Prüfe die Wirkung am Fahrzeug.", "fr": "Chaque modèle a ses propres groupes de feux. Vérifiez l'effet sur le véhicule.", "pt": "Cada modelo tem seus próprios grupos de luzes. Confira o efeito visual na viatura."},
+"This guide only shows the controls. Keys pressed here send nothing to the game.":{"es": "Esta guía solo muestra los controles. Las teclas que pulses aquí no envían órdenes al juego.", "de": "Diese Anleitung zeigt nur die Tasten. Eingaben hier werden nicht ans Spiel gesendet.", "fr": "Ce guide montre seulement les touches. Rien de ce que vous pressez ici n'est envoyé au jeu.", "pt": "Este guia só mostra os controles. As teclas pressionadas aqui não enviam nada ao jogo."},
+"Profile":{"es": "Perfil", "de": "Profil", "fr": "Profil", "pt": "Perfil"},
+"Extra light":{"es": "Luz extra", "de": "Zusätzliches Licht", "fr": "Feu supplémentaire", "pt": "Luz extra"},
+"Control":{"es": "Control", "de": "Steuerung", "fr": "Contrôle", "pt": "Controle"}
+}</script>
 <script>
 'use strict';
+const texts = JSON.parse(document.getElementById('texts').textContent);
+const languages = {en:'English',es:'Español',de:'Deutsch',fr:'Français',pt:'Português'};
+let lang = 'en';
+const t = (key,...args) => (texts[key]?.[lang] ?? key).replace(/\{(\d)\}/g,(m,i)=>args[i]);
+// The markup holds the English text. Remember it, so the page can switch at any time.
+const nodes = [];
+const walker = document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  const node = walker.currentNode, key = node.data.trim();
+  if (texts[key] && !['SCRIPT','STYLE'].includes(node.parentNode.nodeName)) nodes.push([key,node.data,s=>{node.data=s;}]);
+}
+for (const e of document.querySelectorAll('[aria-label],[placeholder],[data-head],[data-desc]'))
+  for (const a of ['aria-label','placeholder','data-head','data-desc'])
+    if (texts[e.getAttribute(a)]) nodes.push([e.getAttribute(a),e.getAttribute(a),s=>e.setAttribute(a,s)]);
+function setLanguage(code) {
+  lang = code;
+  document.documentElement.lang = code;
+  for (const [key,original,write] of nodes) write(original.replace(key,()=>t(key)));
+}
+const picker = document.getElementById('language');
+for (const [code,name] of Object.entries(languages)) picker.add(new Option(name,code));
+function startLanguage(refresh) {
+  let code = null;
+  try {code = localStorage.getItem('elsvi-language');} catch {}
+  if (!languages[code]) code = (navigator.languages || []).map(l=>l.slice(0,2).toLowerCase()).find(l=>languages[l]) || 'en';
+  const apply = c => {setLanguage(c); refresh();};
+  picker.value = code;
+  picker.onchange = () => {try {localStorage.setItem('elsvi-language',picker.value);} catch {} apply(picker.value);};
+  apply(code);
+}
+let current;
 const keys = new Map();
 const byId = id => document.getElementById(id);
 function reveal(button) {
+  current = button;
   const kind = button.classList.contains('profile') ? 'profile' : button.classList.contains('extra') ? 'extra' : button.classList.contains('release') ? 'release' : '';
-  const tag = kind==='profile' ? 'Perfil' : kind==='extra' ? 'Luz extra' : 'Control';
+  const tag = t(kind==='profile' ? 'Profile' : kind==='extra' ? 'Extra light' : 'Control');
   const symbol = button.querySelector('strong,kbd')?.textContent || button.textContent;
   const prefix = button.dataset.code.startsWith('Numpad') ? 'Num ' : '';
   for (const key of keys.values()) key.setAttribute('aria-pressed',String(button===key));
@@ -266,6 +392,7 @@ document.addEventListener('keydown',e=>{
   reveal(key);
 });
 byId('print').addEventListener('click',()=>window.print());
+startLanguage(()=>reveal(current || keys.get('Numpad1')));
 </script>
 </body>
 </html>
