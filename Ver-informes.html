@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Comparar informes · ELS VI 1.3.1</title>
+<style>
+:root{--bg:#091321;--panel:#101f32;--raised:#14283e;--border:#294058;--ink:#f1f6fb;--soft:#b6c8db;--accent:#70e9c1;--dim:#95aec6;--warn:#ffd18f;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,input,select,.frame{border:1px solid var(--border);background:var(--panel);border-radius:9px}
+button,input,select{padding:10px 15px}
+button{font-weight:600;transition:background .15s}
+button:hover,select:hover{background:var(--raised);border-color:var(--dim)}
+button:focus-visible,input:focus-visible,select:focus-visible,.frame:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--accent);color:#09251e;border-color:transparent;font-weight:700}
+.primary:hover{background:#98f5d6;border-color:transparent}
+.wrap{max-width:1250px;width:92%;margin:auto}
+header{border-bottom:1px solid var(--border)}
+header .wrap,.brand,.local,.bar,.tools,.row,.name{display:flex;align-items:center;gap:12px}
+header .wrap,.bar,.tools,.row,.name{justify-content:space-between}
+header .wrap{min-height:75px}
+.brand{font-size:16px;font-weight:750;letter-spacing:.105em}
+.brand span{font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.04em;border-left:1px solid var(--border);padding-left:13px}
+svg{display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand svg,.local svg{color:var(--accent)}
+.local{gap:7px;color:var(--soft);font-size:13px}
+main{padding:clamp(26px,5vw,62px) 0 40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,4vw,39px);letter-spacing:-.045em;line-height:1.15}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+h3{font-size:16px}
+p{color:var(--soft)}
+.bar{flex-wrap:wrap;margin-bottom:28px}
+.bar p{margin-top:10px;font-size:16px}
+#actions{display:flex;gap:10px;flex-wrap:wrap}
+#saved{color:var(--accent);font-size:14px;margin:-12px 0 18px}
+#saved:empty{display:none}
+.unit{display:block;width:100%;padding:6px 9px;margin-top:8px;font-size:14px;line-height:1.35}
+#drop{display:grid;justify-items:center;text-align:center;background:var(--panel);border:1px dashed #5f879e;border-radius:17px;padding:clamp(28px,5vw,56px) 16px}
+#drop p{max-width:530px;margin:9px auto 21px}
+.document{margin-bottom:20px;color:var(--accent)}
+#drop small{margin-top:15px;color:var(--dim)}
+#curtain{position:fixed;inset:12px;z-index:10;display:grid;place-items:center;background:#0d2035f5;color:var(--accent);border:2px dashed currentColor;border-radius:18px;pointer-events:none;text-align:center;font-size:22px;font-weight:700}
+#issues:not(:empty){padding:14px 18px;border-radius:9px;background:#2e281e;border:1px solid #614a32;color:var(--warn);margin-bottom:20px;overflow-wrap:anywhere}
+#issues p{color:inherit}
+.help{margin-top:35px}
+.help h2{font-size:19px}
+.notes{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:17px}
+.notes article{padding:16px 0 0;border-top:1px solid var(--border)}
+.notes p{margin-top:4px;font-size:14px}
+.tools{gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.tools input{flex:1 1 240px;min-width:150px;max-width:395px;width:100%}
+.tools select{max-width:100%;height:45px;padding-block:0;font-family:"Segoe UI",Arial,sans-serif}
+input::placeholder{color:var(--dim)}
+#summary{font-size:14px;flex:auto;text-align:right}
+#hint{color:var(--soft);font-size:13px;margin:0 0 10px}
+.frame{overflow:auto;max-height:74vh;scrollbar-color:#51728f var(--panel);isolation:isolate}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px}
+th,td{text-align:left;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:17px 18px;vertical-align:top;overflow-wrap:anywhere}
+tr>*:last-child{border-right:none}
+tbody tr:last-child>*{border-bottom:none}
+thead th{position:sticky;top:0;background:var(--raised);font-weight:400;z-index:2}
+tr>*:first-child{width:195px;position:sticky;left:0;z-index:1;background:#122338}
+thead tr>*:first-child{z-index:3;background:var(--raised);font-size:16px;font-weight:650}
+tbody th{font-size:15px;font-weight:650}
+tbody tr:hover>*{background:#162c43}
+code{font-family:var(--mono)}
+th small{display:block;color:var(--soft);font-size:13px;margin:4px 0;font-weight:400;line-height:1.35}
+.name{gap:7px}
+.name code{font-weight:700;font-size:15px}
+.name button{padding:4px 9px;font-size:13px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.info{font-size:13px;color:var(--soft);line-height:1.55;margin-top:7px}
+.profile{font-weight:650;color:var(--accent)}
+.count{margin-top:7px;font-size:13px;color:var(--ink)}
+.row{align-items:baseline;margin:2px 0;gap:10px}
+.row span{font-size:13px;color:var(--soft)}
+.row strong{font-weight:500;text-align:right}
+.row .yes{color:var(--accent);font-weight:650}
+.row .dim,.missing{color:var(--dim)}
+.row .warn{color:var(--warn)}
+#empty{color:var(--soft);padding:25px;text-align:center}
+.sr{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+#example{color:var(--warn);background:#2e281e;border:1px solid #614a32;font-size:15px;font-weight:650;line-height:1.35;padding:11px 16px;border-radius:9px;margin-bottom:18px}
+@media(min-width:1040px){
+.single .meta{display:grid;grid-template-columns:minmax(232px,1fr) 1.25fr 1fr;align-items:center;gap:18px}
+.single .info,.single .count{margin:0}
+.single .info{border-left:1px solid var(--border);padding-left:18px}
+.single .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.single .row{display:block;margin:0}
+.single .row span,.single .row strong{display:block;text-align:left}
+.single .row span{font-size:12px;margin-bottom:4px}
+.single .row strong{font-size:14px}
+.single tbody td,.single tbody th{padding-top:11px;padding-bottom:11px;vertical-align:middle}
+.single th small{margin:2px 0}
+.single thead th{vertical-align:middle}
+}
+@media(max-width:1020px){.notes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:810px){
+.notes{grid-template-columns:1fr;gap:13px}
+.tools input{max-width:none}
+#summary{text-align:left}
+header .wrap{min-height:65px}
+}
+@media(max-width:610px){
+.local{font-size:12px;gap:5px}
+.brand{font-size:14px;gap:7px}
+.brand svg{width:27px}
+.brand span{display:none}
+.bar{margin-bottom:20px}
+.bar p{font-size:15px}
+.tools select{flex:1 1 100%}
+.frame{max-height:77vh}
+th,td{padding:11px 10px}
+tr>*:first-child{width:108px}
+tbody th,thead tr>*:first-child{font-size:13px}
+th small,.info,.count{font-size:12px}
+.name code{font-size:12px}
+.row{font-size:13px;gap:4px}
+.row span{font-size:12px}
+}
+@media(max-height:640px){thead th{position:static}thead tr>*:first-child{top:auto}.frame{max-height:84vh}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 28h28M7 24h22l-2-10a4 4 0 0 0-4-3H13a4 4 0 0 0-4 3zM18 2v4M5 6l3 3M31 6l-3 3M2 16h3M31 16h3M14 16l-1 4"/></svg>ELS VI <span>TEQUILA · 1.3.1</span></div>
+<div class="local"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>Solo en tu equipo</div>
+</div></header>
+<main class="wrap">
+<input id="files" type="file" multiple accept=".json,application/json" hidden>
+<div class="bar">
+<div><h1 id="title">Comparar informes de luces</h1><p id="subtitle">Revisa qué canales detectó el juego y qué cambios viste en cada vehículo.</p></div>
+<div id="actions" hidden><button id="save" class="primary"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg>Guardar para compartir</button><button id="add">Agregar informes</button><button id="clear">Limpiar vista</button></div>
+</div>
+<p id="saved" role="status"></p>
+<div id="issues" role="alert"></div>
+<section id="drop" aria-labelledby="openTitle">
+<svg width="52" height="52" viewBox="0 0 48 48" class="document" aria-hidden="true"><path d="M11 4h17l9 9v28a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM27 4v11h10M15 23h15M15 29h15M15 35h9"/></svg>
+<h2 id="openTitle">Arrastra aquí tus archivos JSON</h2>
+<p>Abre informes individuales o agrupados de ELS VI y versiones anteriores. Puedes comparar hasta 50 escaneos y guardarlos juntos para compartirlos.</p>
+<button id="choose" class="primary"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H3z"/></svg>Seleccionar informes</button>
+<small>Los archivos se leen en este navegador y se conservan intactos.</small>
+</section>
+<section id="results" aria-label="Resultados" hidden>
+<p id="example" hidden>Ejemplo simulado · Sin datos reales del juego</p>
+<div class="tools">
+<input id="search" type="search" placeholder="Buscar por canal o ID" aria-label="Buscar por canal o ID">
+<select id="filter" aria-label="Filtrar canales">
+<option value="all">Todos los canales</option>
+<option id="differences" value="diff">Solo diferencias</option>
+<option value="visible">Con cambio visible</option>
+<option value="verified">Con lectura confirmada</option>
+<option value="pending">Por verificar visualmente</option>
+<option value="review">Restauración por revisar</option>
+</select>
+<select id="usage" aria-label="Filtrar por uso con el último perfil" hidden>
+<option value="all">Cualquier uso del perfil</option>
+<option value="involved">Incluidos en el perfil</option>
+<optgroup label="Uso con el último perfil">
+<option>Solicitado</option>
+<option>Respondió</option>
+<option>Sin respuesta</option>
+<option>Ya encendida</option>
+<option>Interrumpido</option>
+<option>Sin solicitar</option>
+</optgroup>
+</select>
+<p id="summary" role="status" aria-live="polite"></p>
+</div>
+<p id="hint" hidden>Desplaza la tabla hacia los lados para ver todos los informes.</p>
+<div class="frame" id="frame" tabindex="0" role="region" aria-label="Tabla desplazable de informes">
+<table id="table"><caption class="sr">Canales de luz por modelo y fecha</caption><thead id="head"></thead><tbody id="body"></tbody></table>
+<p id="empty" hidden>Ningún canal coincide. Revisa la búsqueda y los filtros.</p>
+</div>
+</section>
+<section class="help" aria-labelledby="guide"><h2 id="guide">Cómo interpretar los resultados</h2>
+<div class="notes">
+<article><h3>Detección y estado</h3><p>«Disponible» indica si el juego reconoció el canal. «Encendido» muestra el estado al escanear. «Transiciones» cuenta cambios de estado durante el muestreo. Los destellos de los LED pueden seguir otro ritmo.</p></article>
+<article><h3>Uso con el perfil</h3><p>El último perfil solicitado indica qué elegiste. «Respondió» significa que el juego registró la orden. «Ya encendida» indica que la luz estaba activa. Los informes anteriores a la versión 1.2 omiten estos datos.</p></article>
+<article><h3>Prueba de lectura</h3><p>«Lectura confirmada» indica que el juego devolvió el estado esperado durante la prueba. La luz podría seguir sin verse en el vehículo.</p></article>
+<article><h3>Revisión visual</h3><p>«Visible» y «Sin cambio» son observaciones de quien realizó la prueba. «Pendiente» indica que todavía falta esa revisión.</p></article>
+</div>
+</section>
+</main>
+<div id="curtain" hidden>Suelta aquí tus informes JSON</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, value, cls) => {
+  const n = document.createElement(tag);
+  if (value !== undefined) n.textContent = value;
+  if (cls) n.className = cls;
+  return n;
+};
+const reports = [];
+const maxFiles = 50;
+const maxBytes = 16*1024*1024;
+const intro = $('subtitle').textContent;
+const textOK = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 256 && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(x);
+const validState = v => v === null || typeof v === 'boolean';
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const label = (n,s,p) => n + ' ' + (n===1 ? s : p);
+const keyFor = c => JSON.stringify([c.id.toUpperCase(),c.nombre.trim().toLowerCase()]);
+const state = c => c ? JSON.stringify([c.disponible,c.encendido,c.prueba,c.visual,c.cambios,c.restauracion,c.automatico,c.uso]) : '';
+const profiles = ['Ninguno','Respuesta','Tránsito','Escena','Refuerzo'];
+const uses = [...$('usage').querySelectorAll('optgroup option')].map(o=>o.value);
+function parseReport(r,file) {
+  if (!r || !['ELSVI/1','LeonidaLuces/1'].includes(r.formato)) throw Error('Se requiere un informe ELSVI/1 o LeonidaLuces/1.');
+  if (![r.fecha,r.modelo,r.puente].every(textOK) || !(textOK(r.controladores) || r.controladores === '') ||
+      !(Number.isSafeInteger(r.juego) || textOK(r.juego)) || !Array.isArray(r.canales)) throw Error('Faltan datos del escaneo.');
+  if (r.recorrido != null && !textOK(r.recorrido)) throw Error('El tipo de recorrido no es válido.');
+  if (r.version != null && !textOK(r.version)) throw Error('La versión indicada no es válida.');
+  if (r.perfil !== undefined && !profiles.includes(r.perfil)) throw Error('El perfil indicado no es válido.');
+  if (r.informesPrevios !== undefined && (!Number.isSafeInteger(r.informesPrevios) || r.informesPrevios<0 || r.informesPrevios>12)) throw Error('La cantidad de informes previos debe ser un entero entre 0 y 12.');
+  if (r.pruebasAutomaticas != null && (!Number.isSafeInteger(r.pruebasAutomaticas) || r.pruebasAutomaticas<0)) throw Error('La cantidad de pruebas automáticas no es válida.');
+  if (r.unidad != null && r.unidad !== '' && (!textOK(r.unidad) || r.unidad.length>60)) throw Error('El nombre de la unidad no es válido.');
+  if (r.canales.length > 512) throw Error('El informe supera los 512 canales.');
+  const map = new Map();
+  for (const c of r.canales) {
+    if (!c || ![c.nombre,c.id,c.prueba].every(textOK) || !validState(c.disponible) || !validState(c.encendido) ||
+        (c.cambios != null && (!Number.isSafeInteger(c.cambios) || c.cambios < 0)) ||
+        (c.restauracion != null && !textOK(c.restauracion)) ||
+        (c.automatico != null && !textOK(c.automatico)) ||
+        (c.uso !== undefined && !uses.includes(c.uso)) ||
+        !['Pendiente','Visible','Sin cambio'].includes(c.visual)) throw Error('Hay un canal con datos incompletos o inválidos.');
+    const key = keyFor(c);
+    if (map.has(key)) throw Error('El informe contiene un canal repetido.');
+    map.set(key,c);
+  }
+  return {r,map,file};
+}
+function parseFile(raw,file) {
+  let data;
+  try {data = JSON.parse(raw.replace(/^\uFEFF/,''));} catch {throw Error('El contenido no es JSON válido.');}
+  if (!['ELSVI/Lote1','LeonidaLuces/Lote1'].includes(data?.formato)) return [parseReport(data,file)];
+  if (!Array.isArray(data.informes) || !data.informes.length) throw Error('El archivo agrupado no contiene informes.');
+  if (reports.length+data.informes.length>maxFiles) throw Error('El grupo supera el límite de '+maxFiles+' informes en la vista. Quita algunos antes de volver a abrirlo.');
+  return data.informes.map((r,i)=>{
+    try {return parseReport(r,file+' · '+(i+1));}
+    catch (e) {throw Error('Escaneo '+(i+1)+' del grupo. '+e.message);}
+  });
+}
+function bundle() {
+  // Solo se comparten los campos del laboratorio y el nombre opcional de cada unidad.
+  const informes = reports.map(({r})=>{
+    const {fecha,modelo,juego,puente,controladores,version,recorrido,pruebasAutomaticas,perfil,informesPrevios}=r;
+    const unidad=r.unidad?.trim() || undefined;
+    if (unidad && (!textOK(unidad) || unidad.length>60)) throw Error('Revisa el nombre de la unidad '+modelo+'.');
+    const canales=r.canales.map(({nombre,id,disponible,encendido,cambios,prueba,visual,restauracion,automatico,uso})=>
+      ({nombre,id,disponible,encendido,cambios,prueba,visual,restauracion,automatico,uso}));
+    return {formato:'ELSVI/1',fecha,modelo,juego,puente,controladores,version,recorrido,pruebasAutomaticas,perfil,informesPrevios,unidad,canales};
+  });
+  return {formato:'ELSVI/Lote1',informes};
+}
+function saveReports() {
+  if (busy || !reports.length) return;
+  const filename='ELSVI-Informes.json';
+  try {
+    const blob = new Blob([JSON.stringify(bundle(),null,2)],{type:'application/json;charset=utf-8'});
+    if (blob.size>maxBytes) throw Error('El archivo supera los 16 MB. Guarda los informes en grupos más pequeños.');
+    const url=URL.createObjectURL(blob);
+    const a=el('a');
+    a.href=url;a.download=filename;
+    document.body.append(a);
+    try {a.click();}
+    finally {a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000);}
+    $('saved').textContent='Se solicitó la descarga de '+label(reports.length,'informe','informes')+'. Adjunta '+filename+' al chat para compartirlo. El visor no envía archivos.';
+  } catch (e) {
+    $('saved').textContent='';
+    $('issues').append(el('p','No se pudo guardar el archivo. '+e.message));
+  }
+}
+function dateText(s) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d:\d\d)(Z?)$/.exec(s);
+  return m ? m[3]+'/'+m[2]+'/'+m[1]+' · '+m[4]+(m[5]?' UTC':'') : s;
+}
+function header(rep,i) {
+  const {r,file}=rep;
+  const th=el('th'); th.scope='col';
+  const name=el('div',undefined,'name');
+  const remove=el('button','Quitar');
+  remove.setAttribute('aria-label','Quitar de la vista '+file);
+  remove.onclick=()=>{if (busy) return; reports.splice(i,1);$('saved').textContent='';render();(reports.length ? $('add') : $('choose')).focus();};
+  name.append(el('code',r.modelo),remove);
+  const unit=el('input',undefined,'unit');
+  unit.placeholder='Nombre de unidad (opcional)'; unit.maxLength=60; unit.value=r.unidad || '';
+  unit.setAttribute('aria-label','Nombre de la unidad '+(i+1)+' para '+r.modelo);
+  unit.autocomplete='off';
+  unit.oninput=()=>{r.unidad=unit.value;$('saved').textContent='';};
+  const info=el('div',undefined,'info'), scan=el('div',undefined,'info');
+  if (r.perfil != null) info.append(el('div',r.perfil==='Ninguno'?'Sin perfil solicitado':'Último perfil solicitado · '+r.perfil,'profile'));
+  if (r.informesPrevios != null) info.append(el('div',label(r.informesPrevios,'informe previo consultado','informes previos consultados')));
+  if (r.recorrido) info.append(el('div',r.recorrido+(r.pruebasAutomaticas != null ? ' · '+label(r.pruebasAutomaticas,'prueba automática','pruebas automáticas') : '')));
+  scan.append(el('div',dateText(r.fecha)),el('div','Juego '+r.juego+' · Puente '+r.puente),el('div',r.controladores || 'Sin controladores indicados'));
+  const visible=r.canales.filter(c=>c.visual==='Visible').length;
+  const confirmed=r.canales.filter(c=>c.prueba==='Lectura confirmada').length;
+  const meta=el('div',undefined,'meta'), identity=el('div');
+  identity.append(name,unit,el('small',file));
+  info.append(el('div',label(confirmed,'lectura confirmada','lecturas confirmadas')+' · '+label(visible,'cambio visible','cambios visibles'),'count'));
+  meta.append(identity,info,scan);
+  th.append(meta);
+  return th;
+}
+function cell(c) {
+  if (!c) return el('td','Canal sin registrar','missing');
+  const td=el('td'), fields=el('div',undefined,'fields');
+  td.append(fields);
+  function add(k,v,cls) {
+    const row=el('div',undefined,'row');
+    row.append(el('span',k),el('strong',v,cls)); fields.append(row);
+  }
+  const yn = x => x===null ? 'Sin dato' : x ? 'Sí' : 'No';
+  add('Disponible',yn(c.disponible),c.disponible===null?'dim':'');
+  add('Encendido',yn(c.encendido),c.encendido===null?'dim':'');
+  if (c.uso != null) add('Uso con el perfil',c.uso,c.uso==='Respondió'?'yes':['Sin respuesta','Interrumpido'].includes(c.uso)?'warn':c.uso==='Sin solicitar'?'dim':'');
+  if (c.cambios != null) add('Transiciones',String(c.cambios));
+  if (c.automatico != null) add('Automático',c.automatico);
+  add('Prueba',c.prueba,c.prueba==='Lectura confirmada'?'yes':c.prueba==='Interrumpida'?'warn':'dim');
+  add('Visual',c.visual,c.visual==='Visible'?'yes':c.visual==='Sin cambio'?'warn':'dim');
+  if (c.restauracion != null) add('Restauración',c.restauracion,['Revisar','Sin verificar'].includes(c.restauracion)?'warn':'');
+  return td;
+}
+function resize() {
+  const small=window.innerWidth<=610;
+  $('table').style.minWidth=((small?108:195)+(small?220:295)*reports.length)+'px';
+  $('hint').hidden=$('frame').scrollWidth<=$('frame').clientWidth+2;
+}
+function render() {
+  const len=reports.length;
+  $('drop').hidden=!!len;
+  $('actions').hidden=$('results').hidden=!len;
+  $('table').classList.toggle('single',len===1);
+  $('example').hidden=!len || !reports.every(({r})=>r.controladores==='SIMULACIÓN · sin juego');
+  $('title').textContent=len===1?'Informe de luces':'Comparar informes de luces';
+  $('subtitle').textContent=len?'Al guardar se incluyen todos los informes y canales, incluso los filtrados.':intro;
+  $('differences').disabled=len<2;
+  $('usage').hidden=!reports.some(({r})=>r.canales.some(c=>c.uso!=null));
+  if ($('usage').hidden) $('usage').value='all';
+  if (!len || (len<2 && $('filter').value==='diff')) $('filter').value='all';
+  if (!len) $('search').value='';
+  $('head').replaceChildren(); $('body').replaceChildren();
+  if (!len) return;
+  const head=el('tr'), corner=el('th','Canal'); corner.scope='col'; corner.append(el('small','Nombre e ID'));
+  head.append(corner,...reports.map(header));
+  $('head').append(head);
+  const channels = new Map();
+  for (const rep of reports) for (const [key,c] of rep.map) if (!channels.has(key)) channels.set(key,c);
+  const term=norm($('search').value.trim()), mode=$('filter').value, use=$('usage').value;
+  const rows=document.createDocumentFragment();
+  let n=0;
+  for (const [key,c] of channels) {
+    if (!norm(c.nombre+' '+c.id).includes(term)) continue;
+    const samples=reports.map(rep=>rep.map.get(key));
+    if (mode==='diff' && new Set(samples.map(state)).size<2) continue;
+    // Exigir ambos filtros en un mismo informe. Se mantienen las demás columnas para comparar.
+    if (!samples.some(x=>{
+      if (!x) return false;
+      if (use==='involved' ? (x.uso==null || x.uso==='Sin solicitar') : (use!=='all' && use!==x.uso)) return false;
+      if (mode==='visible') return x.visual==='Visible';
+      if (mode==='verified') return x.prueba==='Lectura confirmada';
+      if (mode==='pending') return x.visual==='Pendiente';
+      if (mode==='review') return ['Revisar','Sin verificar'].includes(x.restauracion);
+      return true;
+    })) continue;
+    const tr=el('tr'), th=el('th',c.nombre);
+    th.scope='row'; th.append(el('small',c.id)); tr.append(th,...samples.map(cell));rows.append(tr);n++;
+  }
+  $('body').append(rows);
+  $('empty').hidden=n!==0;
+  $('summary').textContent=label(len,'informe','informes')+' · '+n+' de '+label(channels.size,'canal','canales');
+  $('frame').scrollTop=0;
+  resize();
+}
+let busy=false;
+async function openFiles(files) {
+  if (busy || !files.length) return;
+  busy=true; $('choose').disabled=$('add').disabled=$('save').disabled=$('clear').disabled=true;
+  $('saved').textContent='';
+  $('issues').replaceChildren();
+  const warn=msg=>$('issues').append(el('p',msg));
+  try {
+    for (const f of files) {
+      if (reports.length>=maxFiles) {warn('Puedes comparar hasta '+maxFiles+' informes. Quita alguno para agregar más.');break;}
+      if (f.size>maxBytes) {warn(f.name+' — El tamaño máximo es de 16 MB por archivo.');continue;}
+      try {
+        const batch=parseFile(await f.text(),f.name);
+        const keys = new Set();
+        for (const loaded of [...reports,...batch]) for (const key of loaded.map.keys()) keys.add(key);
+        if (keys.size>512) throw Error('La comparación admite hasta 512 canales distintos.');
+        reports.push(...batch);
+      } catch(e) {warn(f.name+' — '+(e instanceof Error ? e.message : 'No se pudo leer el informe.'));}
+    }
+    render();
+  } finally {busy=false; $('choose').disabled=$('add').disabled=$('save').disabled=$('clear').disabled=false;}
+}
+$('save').onclick=saveReports;
+$('add').onclick=$('choose').onclick=()=>$('files').click();
+$('files').onchange=ev=>{const files=[...ev.target.files];ev.target.value='';openFiles(files);};
+$('clear').onclick=()=>{reports.length=0;$('saved').textContent='';$('issues').replaceChildren();render();$('choose').focus();};
+$('filter').onchange=render;
+$('usage').onchange=render;
+$('search').oninput=render;
+let depth=0;
+document.addEventListener('dragenter',e=>{e.preventDefault();depth++;if(e.dataTransfer.types.includes('Files'))$('curtain').hidden=false;});
+document.addEventListener('dragover',e=>{e.preventDefault();});
+document.addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('curtain').hidden=true;}});
+document.addEventListener('drop',e=>{e.preventDefault();depth=0;$('curtain').hidden=true;openFiles([...e.dataTransfer.files]);});
+window.addEventListener('resize',resize);
+</script>
+</body>
+</html>

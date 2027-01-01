@@ -1,0 +1,39 @@
+ELS VI 1.3.1    |    Emergency Lighting System    |    aguila130
+
+Experimental Windows x64 story mode add-on. The in-game UI and installer use
+Latin American Spanish. Requires an existing Tequila setup in D:\Tequila,
+game build 1.0.2.1 and a VISE-compatible ViceHook bridge. Install 6LS
+separately for its Q key and siren controls. No game files are included.
+
+INSTALL
+Close the game and Tequila, including its tray icon. Extract the whole ZIP
+to a new folder. Keep archivos next to Instalar.exe. Run Instalar.exe, select
+Instalar / Actualizar, then Verificar. The installer and ASI are unsigned.
+The installer checks the bridge and backs up recognized 1.0.0–1.3.0 modules.
+Use Restaurar for a verified backup or Desinstalar to remove ELS VI.
+Do not run the previous lab and ELSVI.asi at the same time.
+
+DRIVE
+Enter an emergency vehicle as the driver, enable Num Lock and press Num 2,
+then Q. Turn the lightbar off with Q. ELS VI remembers the profile per model.
+It follows the actual lightbar state, including changes made with a controller.
+If the lightbar was already on when you entered, select a profile or cycle Q.
+
+Num 1  Response   | Num 2  Traffic | Num 3  Scene       | Num 4  Reinforcement
+Num 5  Hazards    | Num 6  High beams | Num 7  Fog lights
+Num 8  Cabin      | Num 9  Confirmed auxiliary channels
+Num - / Num +   Left / right turn signals
+Num 0           Release ELS controls while leaving the lightbar to 6LS
+Num *           Toggle automatic link for this session
+Num /           Toggle the help overlay
+Ctrl + End      Release all ELS controls
+
+TEST
+Park, switch off lightbar and siren, release controls and open Ctrl + F8.
+Ctrl + Home runs a test sweep. Backspace stops it. After the test, mark a
+channel with Right if a change was visible or Left if nothing changed.
+Press End to save. Num 9 requires a confirmed reading and a Visible mark.
+Reports are local under D:\Tequila\ELSVI\Informes. Open Ver-informes.html
+to compare them. Native groups vary per model. A reading does not verify
+the position or color of a lamp. Tests used a simulated bridge. Real vehicle
+behavior and the Windows installation still need in-game validation.

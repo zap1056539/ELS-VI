@@ -1,0 +1,6 @@
+Fuentes/salida/
+*.log
+*.bak
+*.tmp
+Informes/
+Perfiles/

@@ -1,0 +1,238 @@
+﻿ELS VI   |   ENLACE CON LA TORRETA Y TECLADO NUMÉRICO   |   1.3.1
+Tequila · Windows x64 · Modo historia · Español latino
+
+EMPIEZA CON Q
+
+1. Cierra el juego y Tequila, también en la bandeja del sistema.
+2. Extrae el ZIP en una carpeta nueva. Deja «archivos» junto a Instalar.exe.
+3. Abre Instalar.exe. Pulsa «Instalar / Actualizar» y luego «Verificar».
+4. Inicia el modo historia. Al volante de una patrulla, activa Bloq Num.
+5. Prueba Num 2 y después Q. Si ambos grupos están libres, comprueba
+   que la torreta y las direccionales respondan. Apaga con Q y enciende otra vez para comprobar
+   que el mismo modelo recuerda Tránsito. Prueba Num 1 para volver a Respuesta.
+
+El proyecto es de aguila130. Esta edición es experimental.
+Puedes usar Q directamente. El primer perfil de cada modelo es Respuesta.
+No tienes que abrir el laboratorio ni pulsar Ctrl + F10. Puedes cambiar el
+perfil al conducir, incluso si la sirena de 6LS está sonando. Si quieres
+consultar los controles sin abrir el juego, abre Controles.html con tu
+navegador. La guía incluye una versión para imprimir.
+
+TECLADO NUMÉRICO
+
+  Num 1     Respuesta     Solo torreta. Prefiere el patrón 1.
+  Num 2     Tránsito      Patrón 2 e intermitentes si ambas están disponibles.
+  Num 3     Escena        Patrón 3, altas y faros de niebla disponibles.
+  Num 4     Refuerzo      Patrón 4 y grupos auxiliares confirmados.
+
+Con la torreta encendida, pulsa una vez para activar y otra para soltar.
+
+  Num 5     Intermitentes
+  Num 6     Luces altas
+  Num 7     Faros de niebla
+  Num 8     Luz de cabina
+  Num 9     Auxiliares con lectura confirmada y marca Visible
+  Num −     Direccional izquierda
+  Num +     Direccional derecha
+
+  Num 0     Suelta el perfil y los extras. 6LS conserva la torreta.
+            El perfil vuelve al elegir Num 1 a 4 o al apagar y encender con Q.
+  Num *     Desactiva o reactiva el enlace automático durante la sesión.
+            Se inicia activado. Con el enlace en pausa puedes elegir un
+            perfil manualmente si la torreta ya está encendida.
+  Num /     Muestra u oculta la ayuda dentro del juego.
+  Ctrl + Fin   Suelta los controles del laboratorio con el panel oculto o abierto.
+
+Los números de la fila superior quedan libres para las sirenas. Usa las
+teclas del bloque numérico sin Ctrl, Alt ni Mayús. Si asignaste una de ellas
+a otro mod, revisa esa asignación. Cierra otros menús al usar los controles.
+
+QUÉ SE GUARDA Y QUÉ HACE 6LS
+
+Num 1 a 4 guarda el perfil elegido por modelo, tanto con la torreta apagada
+como encendida. Las luces individuales no se guardan con el perfil. Cambiar
+de perfil suelta los extras y aplica la nueva combinación. La preferencia
+es local y se conserva al reiniciar si el archivo se pudo escribir.
+
+  D:\Tequila\ELSVI\Perfiles\Perfil-<modelo>.txt
+
+6LS enciende y apaga la torreta. El enlace observa el cambio de estado en el
+juego. Pulsar Q sin que se encienda la torreta no activa el perfil. Un mando
+u otro control que encienda la misma torreta también puede iniciarlo. Si ya
+estaba encendida al tomar el volante, elige Num 1 a 4 o apágala y enciéndela.
+Al salir de la patrulla o cambiar de ventana se intenta devolver el control.
+Al regresar puedes seleccionar el perfil con Num 1 a 4.
+
+El enlace usa solo grupos nativos de la unidad que conduces. Conserva el
+patrón de 6LS si el actual es ambiguo, el elegido falta o está ocupado.
+OVER RIDE de 6LS tiene prioridad sobre un patrón aplicado. El enlace no da
+órdenes de sirena. Omite luces no disponibles o marcadas «Sin cambio».
+Los patrones y posiciones físicas de cada lámpara varían según el vehículo.
+Refuerzo puede verse igual que Respuesta si faltan grupos confirmados.
+
+Si no funciona Q, comprueba si enciende la torreta con Num * en pausa y
+revisa la tecla asignada en el menú de 6LS. Si no se enciende, comprueba que
+6LS esté cargado. El paquete contiene el laboratorio y requiere que 6LS ya
+esté instalado para usar su tecla Q. Si no funcionan los números, comprueba
+Bloq Num y prueba Num / al volante. Si el enlace se pausó, pulsa Num * hasta
+que aparezca el aviso «Enlace automático activo».
+
+COMPATIBILIDAD Y ACTUALIZACIÓN
+
+El instalador admite el laboratorio 1.0.0, 1.1.0, 1.2.0 y 1.3.0 originales.
+Verifica su huella SHA-256 y coloca una copia de la versión anterior en
+D:\Tequila\ELSVI\Respaldo antes de actualizar. Si detecta otro archivo
+con el mismo nombre, se detiene. Solo instala este complemento.
+
+  D:\Tequila\plugins\ELSVI.asi
+
+Si vienes de la versión anterior, deja LeonidaLuces.asi en su sitio.
+El instalador lo reconoce, guarda una copia e instala ELSVI.asi. Si los
+dos módulos ya existen, se detiene. No cargues ambos en la misma partida.
+ELS VI lee preferencias e informes anteriores sin cambiar sus archivos.
+Los datos nuevos se guardan en D:\Tequila\ELSVI.
+
+Se conservan los informes anteriores. No se escriben archivos en VODKA ni se
+reemplazan 6LS, LPDFR, la configuración gráfica o las partidas.
+No se requiere PowerShell. Se necesita Tequila con su carpeta plugins, un
+puente de ViceHook compatible con VISE y la versión 1.0.2.1 del juego
+(identificador 1794606036). Si el laboratorio no identifica esta versión,
+no envía órdenes de iluminación. Los binarios no tienen firma de editor.
+
+PRUEBAS Y PREFERENCIAS
+
+La primera vez que pides un perfil en una unidad se buscan hasta 12 informes
+recientes Patrulla-*.json del mismo modelo y versión del juego en esta ruta.
+
+  D:\Tequila\ELSVI\Informes\
+
+Se admiten los JSON originales de 1.0 a 1.3.1. Cada archivo debe conservar
+su nombre y estructura. Se usan pruebas válidas con control devuelto. Las
+marcas de la sesión actual tienen prioridad. Una lectura no demuestra qué
+lámpara se encendió. Puedes mejorar las sugerencias con las flechas tras una
+prueba. Marca ← si no ves cambios o → si ves la luz. Guarda con Fin.
+Los lotes exportados desde el visor son para compartir, no se leen como
+perfiles. No se suben archivos ni se cambia la configuración de 6LS.
+
+Para probar un canal, primero deja la patrulla detenida y apaga la torreta
+y la sirena. Pulsa Ctrl + Fin si hay controles activos. Durante las pruebas
+se pausa el enlace. Las pruebas del laboratorio requieren el vehículo
+detenido. Los controles de Num 1 a 9 con la torreta encendida se pueden
+usar también al conducir.
+
+Los atajos anteriores Ctrl + F10 y Ctrl + F11 siguen disponibles para uso
+manual sin 6LS, con el vehículo detenido y la sirena apagada. Ese modo
+experimental puede solicitar grupos aislados con la torreta apagada.
+Elige Num 1 a 4 para actualizar la preferencia que usa Q.
+
+RECORRIDO AUTOMÁTICO DE PATRULLAS
+
+1. Detén la patrulla. Apaga torreta y sirena. Cierra otros menús.
+2. Abre el panel con Ctrl + F8. Pulsa Ctrl + Inicio una vez.
+   Inicio se llama Home en teclados en inglés. El panel mostrará AUTO.
+3. Espera sin conducir ni manipular las luces. Se prueban los canales
+   disponibles de uno en uno durante tres segundos, con una pausa de
+   restauración entre canales. El recorrido completo suele tomar hasta unos
+   90 segundos según los canales presentes y los cuadros del juego.
+4. Espera el mensaje de informe guardado. Deja abierto el panel, bájate y
+   ocupa el asiento de conductor de la siguiente patrulla. El recorrido
+   comienza por sí solo al detectar una unidad compatible y detenida.
+   No se crean vehículos ni se cambian patrullas de terceros a distancia.
+5. Pulsa Retroceso para salir del modo automático. Si se estaba realizando
+   una prueba se intenta devolver el control y guardar un informe parcial.
+   Si el auto se mueve durante el recorrido, se detiene el proceso. Para
+   iniciarlo de nuevo, detente y pulsa Ctrl + Inicio.
+
+El laboratorio busca 27 identificadores. La prueba se omite si el canal
+está ausente, no es comprobable, está reservado por otro controlador o es el
+estado general de apagado. El patrón 5 puede coincidir con el 1. Las diez
+entradas auxiliares no tienen una función confirmada. No todos los grupos
+tienen una lámpara física distinta. Un recorrido completo indica que se
+revisó la lista entera. Consulta la cantidad probada y el motivo de las
+omisiones en el informe.
+
+ACTIVAR UNA LUZ MANUALMENTE
+
+• Sal del automático con Retroceso y deja el auto detenido. Usa ↑ y ↓ para
+  seleccionar un canal detectado que esté apagado. Prueba primero la cabina
+  o una direccional. Pulsa Ctrl + Enter. El panel mostrará «En uso» si la
+  lectura confirma la orden. Para liberar ese canal pulsa Ctrl + Enter otra vez.
+• Puedes mantener varios grupos compatibles a la vez y un solo patrón de
+  torreta. Con Ctrl + F8 puedes ocultar el panel sin soltar los controles
+  activos. Las luces pueden seguir activas al conducir. Ctrl + Fin libera
+  todos los grupos que tomó el laboratorio, incluso con el panel oculto.
+  En inglés, Fin es End. Esc con el panel abierto libera los controles y sale.
+• Si tienes 6LS con las teclas predeterminadas, Q enciende la torreta, U abre
+  el puntero y OVER RIDE cambia entre los patrones del vehículo. Para cambiar
+  el patrón manualmente, pausa el enlace con Num *, enciende la torreta, deja la sirena
+  apagada y elige un patrón diferente del 1 al 4 que esté disponible.
+  Si el patrón previo no puede reconocerse, el laboratorio no lo sustituye.
+  Con la torreta apagada se prueba el grupo aislado de forma experimental.
+• Si otro módulo se impone, el laboratorio evita repetir la orden. Si aparece
+  «Revisar», comprueba la luz con el interruptor normal del vehículo. Si la luz
+  continúa bloqueada, reinicia el modo historia antes de seguir probando.
+
+PRUEBA MANUAL Y CONTROLES
+
+  Ctrl + F8 o Ctrl + F9    Mostrar u ocultar el panel
+  Ctrl + Inicio            Activar o detener el recorrido automático
+  Retroceso                Detener el automático o la prueba manual
+  Ctrl + Enter             Activar o liberar el grupo seleccionado
+  Ctrl + Fin               Liberar todos los grupos del laboratorio
+  ↑ y ↓                    Seleccionar canal
+  Re Pág y Av Pág          Cambiar de página
+  Enter                    Invertir el estado por tres segundos y devolverlo
+  → o ←                    Marcar Visible o Sin cambio tras una prueba
+  Inicio                   Explorar de nuevo conservando marcas
+  Fin                      Guardar un informe al finalizar la prueba
+  Esc                      Cerrar y liberar controles
+
+INTERPRETAR LOS INFORMES
+
+«Disponible» significa que el juego reconoce el identificador. «Encendido»
+es la última lectura. «Transiciones» cuenta cambios de estado observados,
+no los destellos individuales de cada LED. «Lectura confirmada» exige dos
+lecturas consecutivas del estado solicitado. Solo tú puedes marcar que el
+cambio se ve en el vehículo. Usa las flechas → o ← en el canal al terminar.
+Repite la misma flecha para quitar la marca y pulsa Fin para guardar cambios.
+
+«Estado previo» indica que se volvió a leer la condición inicial. «Liberado»
+significa que se soltó el grupo y su estado pudo cambiar. «Sin verificar»
+o «Revisar» requieren comprobar la unidad. El resultado se guarda localmente
+al finalizar el recorrido o cuando hay cambios al salir. Guarda con Fin antes
+de cerrar el juego o recargar complementos. Cada informe usa un nombre nuevo.
+
+VER Y COMPARTIR LOS RESULTADOS
+
+El visor Ver-informes.html abre hasta 50 archivos en tu navegador. Admite
+los informes nuevos y anteriores. Puedes filtrar por uso, comparar unidades
+y elegir «Guardar para compartir» para obtener ELSVI-Informes.json.
+Este archivo se envía solo si decides adjuntarlo tú.
+
+  Patrulla-*.json   Pruebas manuales o recorridos.
+  Perfil-*.json     Uso rápido sin pruebas.
+  Lectura-*.json    Exploración sin perfil ni pruebas.
+
+El informe conserva el último perfil solicitado. «Respondió» significa
+que el juego indicó activación y control. «Ya encendida» significa que el
+patrón estaba activo al entrar. «Encendido» muestra el estado de la última
+lectura, por ejemplo después de liberar el perfil. Para guardar una captura
+de cada perfil mientras está en uso, abre Ctrl + F8 y pulsa Fin antes de
+cambiar. El informe automático se escribe al salir si hay cambios.
+
+DIAGNÓSTICO Y DESINSTALACIÓN
+
+Si el panel no aparece, busca [ELSVI] en vise.log o ViceHook.log
+de Tequila. Verificar comprueba archivos en disco. La carga se confirma
+dentro del juego. Si no hay datos después de entrar en una patrulla, pulsa
+Inicio para explorar otra vez cuando termine de cargar su equipamiento.
+Para regresar a 1.3.0, 1.2.0, 1.1.0 o 1.0.0, cierra el juego y Tequila, abre Instalar.exe,
+elige «Restaurar» y selecciona la versión que tenga una copia verificada.
+Para quitar esta versión usa «Desinstalar». Se retira solo el módulo 1.3.1
+idéntico al paquete. Se conservan informes, preferencias y respaldos.
+
+La carpeta Fuentes incluye el código y las pruebas. Se compiló para Windows
+x64 y se comprobó con simulaciones. Falta validar la instalación en Windows y
+el comportamiento de cada modelo en el juego. Algunas funciones nativas son
+experimentales. El laboratorio no identifica por sí solo la posición física,
+el color o el efecto visual de cada LED.
