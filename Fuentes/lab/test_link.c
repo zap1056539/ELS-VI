@@ -59,6 +59,19 @@ static void basics(void){
     pad(1);waitMs(400);assert(ls.active && ls.choice==RESPONSE);
     turnOff();off();
 }
+// Apagar y encender no debe llenar Informes con capturas iguales.
+static void snapshots(void){
+    int before=saves;
+    for(int i=0;i<5;i++){turnOn();turnOff();}
+    assert(saves==before);
+    pad(4);turnOn();turnOff();assert(saves==before+1);
+    turnOn();turnOff();assert(saves==before+1);
+    modelValue+=100;waitMs(500);
+    turnOn();turnOff();assert(saves==before+2);
+    modelValue-=100;waitMs(500);
+    pad(1);turnOn();turnOff();assert(saves==before+2);
+    off();
+}
 static void keypad(void){
     // Nueva unidad para leer su historial una vez por referencia.
     ++car[1];waitMs(500);
@@ -142,7 +155,7 @@ static void cooperation(void){
     assert(!blockedKeys['Q']);for(int k='0';k<='9';k++)assert(!blockedKeys[k]);
 }
 int main(void){
-    basics();keypad();models();cooperation();
+    basics();snapshots();keypad();models();cooperation();
     puts("OK. Q, perfil por modelo, teclado numérico, ayuda, sirena, conducción, conflictos y descarga.");
     return 0;
 }
