@@ -32,6 +32,12 @@ gcc -std=c11 -Wall -Wextra -Werror installer/pruebas_instalador.c -o salida/prue
 ./salida/pruebas_instalador salida/archivos/ELSVI.asi
 ~~~
 
+## Idiomas
+
+El texto en español es la clave de cada traducción. El módulo usa lab/lang.h, el instalador installer/idiomas.h y las páginas HTML incluyen sus propias listas. lab/langid.h define los idiomas comunes. Ejecuta «python verificar_idiomas.py» después de cambiar un texto. Comprueba que existan todas las traducciones y que coincidan los marcadores de formato. Para ejecutar las pruebas en otro idioma, agrega por ejemplo -DLL_LANG=LANG_DE.
+
+Los informes JSON conservan siempre sus valores en español, porque lab/history.h los vuelve a leer. No uses tr() en report().
+
 ## Enlace y controles
 
 El archivo lab/link.h detecta el cambio de la torreta nativa apagada a encendida. Q acelera la lectura. El módulo no bloquea esa tecla ni genera entradas de teclado. El estado de la torreta también puede cambiar por un mando u otro controlador. El primer encendido detectado debe permanecer activo durante la confirmación. Al entrar en un vehículo que ya tenía la torreta encendida, el módulo espera una elección explícita o el siguiente encendido. No se necesita abrir el panel. El enlace lee el estado en intervalos y devuelve los grupos adquiridos cuando se apaga la torreta, cambia el vehículo, se pierde el foco o se cancela el control. La única escritura de patrón se hace con una torreta ya encendida y un patrón previo conocido. Si un controlador externo cambia el patrón, no se vuelve a imponer el anterior. No se envían órdenes de audio.

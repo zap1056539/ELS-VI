@@ -1,3 +1,10 @@
+# Unreleased
+
+- The in-game interface, the installer and both HTML pages are available in English, Spanish, German, French and Portuguese. English is the default. The Windows or browser language is used when available.
+- Language button in the installer, saved to `ELSVI\Language.txt`.
+- README in English with a Spanish section, and a full English manual.
+- `verificar_idiomas.py` checks all translations. The report format is unchanged.
+
 # ELS VI 1.3.1
 
 Primera edición pública con el nombre ELS VI. Conserva el enlace automático con la torreta, los cuatro perfiles por modelo, el teclado numérico y las pruebas de canales del laboratorio 1.3.0.

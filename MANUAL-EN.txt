@@ -1,0 +1,244 @@
+ELS VI   |   LIGHTBAR LINK AND NUMERIC KEYPAD   |   1.3.1
+Tequila · Windows x64 · Story mode
+
+START WITH Q
+
+1. Close the game and Tequila, including its tray icon.
+2. Extract the ZIP into a new folder. Keep "archivos" next to Instalar.exe.
+3. Run Instalar.exe. Select "Install / Update", then "Verify".
+4. Start story mode. At the wheel of a patrol car, turn on Num Lock.
+5. Press Num 2, then Q. If both groups are free, the lightbar and the turn
+   signals should respond. Turn off with Q and on again to check that the same
+   model remembers Traffic. Press Num 1 to go back to Response.
+
+The project is by aguila130. This edition is experimental.
+You can use Q right away. The first profile of every model is Response. You do
+not have to open the lab or press Ctrl + F10. You can change the profile while
+driving, even with the 6LS siren on. To look up the controls without starting
+the game, open Controles.html in your browser. It includes a print version.
+
+LANGUAGE
+
+The interface follows the Windows language: English, Spanish, German, French
+or Portuguese. Any other language uses English. To choose another one, use the
+button at the top right of the installer before you select Install / Update.
+You can also write en, es, de, fr or pt to this file and reopen the panel.
+
+  D:\Tequila\ELSVI\Language.txt
+
+NUMERIC KEYPAD
+
+  Num 1     Response        Lightbar only. Prefers pattern 1.
+  Num 2     Traffic         Pattern 2 and hazard lights if both are available.
+  Num 3     Scene           Pattern 3, high beams and fog lights if available.
+  Num 4     Reinforcement   Pattern 4 and confirmed auxiliary groups.
+
+With the lightbar on, press once to turn on and again to release.
+
+  Num 5     Hazard lights
+  Num 6     High beams
+  Num 7     Fog lights
+  Num 8     Cabin light
+  Num 9     Auxiliary lights with a confirmed reading and a Visible mark
+  Num -     Left turn signal
+  Num +     Right turn signal
+
+  Num 0     Releases the profile and extras. 6LS keeps the lightbar.
+            The profile returns when you press Num 1 to 4, or when you turn
+            the lightbar off and on with Q.
+  Num *     Turns the automatic link off or on for this session. It starts
+            on. While paused, you can still choose a profile by hand if the
+            lightbar is already on.
+  Num /     Shows or hides the in-game help.
+  Ctrl + End   Releases the lab controls with the panel hidden or open.
+
+The number row above the letters stays free for the sirens. Use the keypad
+without Ctrl, Alt or Shift. If another mod uses one of these keys, check that
+assignment. Close other menus while you use the controls.
+
+WHAT IS SAVED AND WHAT 6LS DOES
+
+Num 1 to 4 saves the chosen profile per model, with the lightbar on or off.
+Individual lights are not saved with the profile. Changing the profile
+releases the extras and applies the new combination. The preference is local
+and survives a restart if the file could be written.
+
+  D:\Tequila\ELSVI\Perfiles\Perfil-<model>.txt
+
+6LS turns the lightbar on and off. The link watches the change of state in the
+game. Pressing Q without the lightbar turning on does not start the profile.
+A controller, or anything else that turns on the same lightbar, can start it
+too. If it was already on when you got in, press Num 1 to 4 or turn it off and
+on. When you leave the car or switch windows, ELS VI tries to return control.
+When you come back, choose the profile with Num 1 to 4.
+
+The link only uses native groups of the vehicle you drive. It keeps the 6LS
+pattern if the current one is unclear, or the chosen one is missing or in use.
+OVER RIDE in 6LS takes priority over an applied pattern. The link sends no
+siren commands. It skips lights that are unavailable or marked "No change".
+The patterns and the physical position of each lamp vary by vehicle.
+Reinforcement can look the same as Response if no groups are confirmed.
+
+If Q does not work, pause the link with Num * and check whether Q turns on the
+lightbar. Check the key assigned in the 6LS menu. If it does not turn on, make
+sure 6LS is loaded. This package contains the lab only. 6LS must be installed
+for its Q key. If the keypad does not work, check Num Lock and press Num / at
+the wheel. If the link is paused, press Num * until "Automatic link on"
+appears.
+
+COMPATIBILITY AND UPDATES
+
+The installer supports the original lab versions 1.0.0, 1.1.0, 1.2.0 and
+1.3.0. It checks their SHA-256 hash and puts a copy of the previous version in
+D:\Tequila\ELSVI\Respaldo before updating. If it finds a different file with
+the same name, it stops. It only installs this add-on.
+
+  D:\Tequila\plugins\ELSVI.asi
+
+If you are coming from an earlier version, leave LeonidaLuces.asi in place.
+The installer recognizes it, makes a copy and installs ELSVI.asi. If both
+modules already exist, it stops. Do not load both in the same game.
+ELS VI reads earlier preferences and reports without changing their files.
+New data is saved in D:\Tequila\ELSVI.
+
+Earlier reports are kept. Nothing is written to VODKA, and 6LS, LPDFR, the
+graphics settings and savegames are not replaced. PowerShell is not needed.
+You need Tequila with its plugins folder, a ViceHook bridge compatible with
+VISE and game version 1.0.2.1 (identifier 1794606036). If the lab does not
+recognize this version, it sends no lighting commands. The binaries are not
+signed by a publisher.
+
+TESTS AND PREFERENCES
+
+The first time you request a profile on a vehicle, up to 12 recent
+Patrulla-*.json reports for the same model and game version are read from here.
+
+  D:\Tequila\ELSVI\Informes\
+
+Original JSON files from 1.0 to 1.3.1 are accepted. Each file must keep its
+name and structure. Only valid tests with returned control are used. Marks
+from the current session take priority. A reading does not prove which lamp
+turned on. You can improve the suggestions with the arrow keys after a test.
+Press Left if you see no change or Right if you see the light. Save with End.
+Sets exported from the viewer are for sharing and are not read as profiles.
+No files are uploaded and the 6LS settings are not changed.
+
+To test a channel, first stop the patrol car and turn off the lightbar and
+siren. Press Ctrl + End if any controls are active. The link is paused during
+tests. Lab tests need a stopped vehicle. Num 1 to 9 with the lightbar on also
+work while driving.
+
+The older shortcuts Ctrl + F10 and Ctrl + F11 are still available for manual
+use without 6LS, with the vehicle stopped and the siren off. This experimental
+mode can request single groups with the lightbar off. Press Num 1 to 4 to
+update the preference used by Q.
+
+AUTOMATIC PATROL CAR SWEEP
+
+1. Stop the patrol car. Turn off lightbar and siren. Close other menus.
+2. Open the panel with Ctrl + F8. Press Ctrl + Home once. The panel shows AUTO.
+3. Wait without driving or touching the lights. The available channels are
+   tested one by one for three seconds, with a pause to restore each one. The
+   whole sweep usually takes up to about 90 seconds, depending on the channels
+   present and the frame rate.
+4. Wait for the message that the report was saved. Leave the panel open, get
+   out and take the driver's seat of the next patrol car. The sweep starts on
+   its own once it detects a compatible, stopped vehicle. No vehicles are
+   spawned and no other patrol cars are changed from a distance.
+5. Press Backspace to leave automatic mode. If a test is running, ELS VI tries
+   to return control and save a partial report. If the car moves during the
+   sweep, it stops. To start again, stop the car and press Ctrl + Home.
+
+The lab looks for 27 identifiers. A test is skipped if the channel is missing,
+cannot be checked, is reserved by another controller or is the general off
+state. Pattern 5 can match pattern 1. The ten auxiliary entries have no
+confirmed function. Not every group has its own physical lamp. A complete
+sweep means the whole list was checked. The report shows how many were tested
+and why others were skipped.
+
+TURNING ON A LIGHT BY HAND
+
+- Leave automatic mode with Backspace and keep the car stopped. Use Up and
+  Down to select a detected channel that is off. Try the cabin light or a turn
+  signal first. Press Ctrl + Enter. The panel shows "In use" if the reading
+  confirms the command. Press Ctrl + Enter again to release that channel.
+- You can hold several compatible groups at once, but only one lightbar
+  pattern. Ctrl + F8 hides the panel without releasing active controls. The
+  lights can stay on while you drive. Ctrl + End releases every group taken by
+  the lab, even with the panel hidden. Esc with the panel open releases the
+  controls and closes it.
+- With the default 6LS keys, Q turns on the lightbar, U opens the pointer and
+  OVER RIDE cycles through the vehicle's patterns. To change the pattern by
+  hand, pause the link with Num *, turn on the lightbar, leave the siren off
+  and choose a different available pattern from 1 to 4. If the previous
+  pattern cannot be recognized, the lab does not replace it. With the lightbar
+  off, the single group is tested experimentally.
+- If another module takes over, the lab does not repeat the command. If
+  "Check" appears, test the light with the vehicle's normal switch. If the
+  light stays locked, restart story mode before you continue testing.
+
+MANUAL TEST AND CONTROLS
+
+  Ctrl + F8 or Ctrl + F9   Show or hide the panel
+  Ctrl + Home              Start or stop the automatic sweep
+  Backspace                Stop the sweep or the manual test
+  Ctrl + Enter             Turn on or release the selected group
+  Ctrl + End               Release all lab groups
+  Up and Down              Select a channel
+  Page Up and Page Down    Change page
+  Enter                    Invert the state for three seconds, then restore it
+  Right or Left            Mark Visible or No change after a test
+  Home                     Scan again and keep your marks
+  End                      Save a report after the test
+  Esc                      Close and release controls
+
+READING THE REPORTS
+
+The JSON files store their values in Spanish in every language. The viewer
+translates them. "Available" means the game knows the identifier. "On" is the
+last reading. "Transitions" counts observed changes of state, not the flashes
+of each LED. "Reading confirmed" needs two readings in a row of the requested
+state. Only you can mark that the change is visible on the vehicle. Press
+Right or Left on the channel when the test ends. Press the same arrow again to
+remove the mark, and End to save the changes.
+
+"Previous state" means the initial condition was read again. "Released" means
+the group was released and its state may have changed. "Not verified" and
+"Check" mean you need to look at the vehicle. The result is saved locally when
+the sweep ends, or when you leave with changes. Save with End before you close
+the game or reload add-ons. Every report gets a new name.
+
+VIEWING AND SHARING RESULTS
+
+The viewer Ver-informes.html opens up to 50 files in your browser. It accepts
+new and earlier reports. You can filter by use, compare vehicles and choose
+"Save to share" to get ELSVI-Informes.json. This file is only sent if you
+attach it somewhere yourself.
+
+  Patrulla-*.json   Manual tests or sweeps.
+  Perfil-*.json     Quick use without tests.
+  Lectura-*.json    Scan without a profile or tests.
+
+The report keeps the last requested profile. "Responded" means the game
+reported activation and control. "Already on" means the pattern was active
+when you got in. "On" shows the state of the last reading, for example after
+the profile was released. To save a snapshot of each profile while it is in
+use, open Ctrl + F8 and press End before changing it. The automatic report is
+written when you leave, if there are changes.
+
+TROUBLESHOOTING AND REMOVAL
+
+If the panel does not appear, look for [ELSVI] in Tequila's vise.log or
+ViceHook.log. Verify checks the files on disk. Loading is confirmed in the
+game. If there is no data after you get into a patrol car, press Home to scan
+again once its equipment has loaded.
+To go back to 1.3.0, 1.2.0, 1.1.0 or 1.0.0, close the game and Tequila, run
+Instalar.exe, select "Restore" and choose the version with a verified copy.
+To remove this version, use "Uninstall". Only the 1.3.1 module identical to
+the package is removed. Reports, preferences and backups are kept.
+
+The Fuentes folder contains the source code and tests. The mod was compiled
+for Windows x64 and checked with simulations. The Windows installation and the
+behavior of each model in the game still need to be confirmed. Some native
+functions are experimental. The lab cannot identify the physical position,
+color or visual effect of each LED on its own.

@@ -14,7 +14,7 @@ enum { TURN_L=5, TURN_R=6, HIGH_BEAM=7, FOG_LIGHT=13 };
 
 static void advise(const char *msg){
     char text[220];
-    snprintf(text,sizeof text,"%s",msg);
+    snprintf(text,sizeof text,"%s",tr(msg));
     note(&lab,"%s",text);
     snprintf(text,sizeof text,LOG "%s",lab.status);
     showNotification(text);
@@ -88,8 +88,8 @@ static void schedulePreset(uint64_t now,bool next){
     preset.announced=false;
     preset.alternative=false;
     preset.due=now+(prev?350:0);
-    note(&lab,"Preparando %s. Mantén la unidad detenida.",presetName[preset.selected]);
-    if(!visible && !stable(&lab,now))showNotification(LOG "Preparando luces. Espera un segundo sin avanzar.");
+    note(&lab,"Preparando %s. Mantén la unidad detenida.",tr(presetName[preset.selected]));
+    if(!visible && !stable(&lab,now))notify("Preparando luces. Espera un segundo sin avanzar.");
 }
 static void applyPreset(uint64_t now){
     if(!lab.stopped){cancelPreset("Se canceló el perfil al mover la unidad.");return;}
@@ -137,11 +137,11 @@ static void applyPreset(uint64_t now){
     lab.cursor=best>=0?best:cursor;
     if(best<0)for(int i=0;i<N;i++)if(lab.output[i].kind){lab.cursor=i;break;}
     info("Perfil %s | %d informes de modelo | torreta %d | %d órdenes",
-         presetName[lab.lastPreset],lab.previousReports,best+1,outputs());
+         tr(presetName[lab.lastPreset]),lab.previousReports,best+1,outputs());
     if(!outputs() && best<0){
         cancelPreset("Sin grupos libres para este perfil. Prueba la torreta con Q en 6LS.");return;
     }
-    note(&lab,"%s. Comprobando la respuesta de la unidad.",presetName[preset.selected]);
+    note(&lab,"%s. Comprobando la respuesta de la unidad.",tr(presetName[preset.selected]));
 }
 // El perfil nunca vuelve a imponer un ajuste perdido. Se devuelve el control
 // ante un cambio externo y se mantienen juntas ambas direccionales.
@@ -203,9 +203,9 @@ static void checkPreset(uint64_t now){
     if(!preset.announced){
         char text[128];
         preset.announced=true;
-        if(ok==0)snprintf(text,sizeof text,"%s · Torreta %d ya encendida. Conserva su control.",presetName[preset.selected],pattern);
-        else if(pattern)snprintf(text,sizeof text,"%s · Torreta %d · %d grupos en uso. Ctrl + F10 para salir.",presetName[preset.selected],pattern,ok);
-        else snprintf(text,sizeof text,"%s · Sin torreta · %d grupos en uso. Ctrl + F10 para salir.",presetName[preset.selected],ok);
+        if(ok==0)snprintf(text,sizeof text,tr("%s · Torreta %d ya encendida. Conserva su control."),tr(presetName[preset.selected]),pattern);
+        else if(pattern)snprintf(text,sizeof text,tr("%s · Torreta %d · %d grupos en uso. Ctrl + F10 para salir."),tr(presetName[preset.selected]),pattern,ok);
+        else snprintf(text,sizeof text,tr("%s · Sin torreta · %d grupos en uso. Ctrl + F10 para salir."),tr(presetName[preset.selected]),ok);
         advise(text);
     }
 }

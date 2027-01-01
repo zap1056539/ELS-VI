@@ -8,6 +8,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <math.h>
+#include "lang.h"
 #define BUILD_TARGET 1794606036u
 #define HOLD_MS 3000u
 #define STILL_MS 1000u
@@ -93,7 +94,7 @@ typedef struct {
 static inline bool equalRef(Ref a, Ref b){return a.a==b.a && a.b==b.b;}
 static inline bool valid(Ref a){return a.a || a.b;}
 static void note(Lab *s, const char *fmt, ...){
-    va_list ap; va_start(ap,fmt); vsnprintf(s->status,sizeof s->status,fmt,ap); va_end(ap);
+    va_list ap; va_start(ap,fmt); vsnprintf(s->status,sizeof s->status,tr(fmt),ap); va_end(ap);
 }
 static bool sameCar(const Lab *s,const Bus *b){
     return valid(s->vehicle) && s->model && b->alive(s->vehicle) && b->model(s->vehicle)==s->model;
@@ -247,10 +248,11 @@ static void markSeen(Lab *s,int mark){
     if(!r->test||r->test==CANCELLED||s->trial.kind){note(s,"Primero realiza una prueba completa.");return;}
     r->seen=r->seen==mark?PENDING:mark;
     s->dirty=true;
-    note(s,"Observación visual: %s",eyeText[r->seen]);
+    note(s,"Observación visual: %s",tr(eyeText[r->seen]));
 }
 static const char *tri(int x){return x<0?"null":x?"true":"false";}
 // Todos los textos se seleccionan de listas fijas internas (UTF-8).
+// Sin tr(): los valores en español forman parte del formato ELSVI/1.
 static int report(const Lab *s,const char *date,char *buf,size_t cap){
     if(!s->scanned||s->trial.kind)return -1;
     size_t n=0;
