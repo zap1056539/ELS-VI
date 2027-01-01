@@ -30,20 +30,19 @@ int main(void){
     }
     char *line=simulatedFavorites[0].line;
     for(size_t i=0;i<FAV_BYTES;i++){
-        char old=line[i];line[i]='?';
-        CHECK(favoriteRead(modelId)==RESPONSE && !favoriteSave(modelId,TRAFFIC));
-        CHECK(line[i]=='?');line[i]=old;
+        line[i]='?';
+        CHECK(favoriteRead(modelId)==RESPONSE && line[i]=='?'); // Leer no repara ni cambia el archivo.
+        CHECK(favoriteSave(modelId,TRAFFIC) && favoriteRead(modelId)==TRAFFIC);
+        CHECK(simulatedDamaged[i]=='?'); // El contenido anterior se conserva aparte.
     }
     CHECK(!favoriteParse(line,FAV_BYTES,second) && !favoriteParse(line,FAV_BYTES,0));
-    line[FAV_DIGIT]='0';CHECK(!favoriteSave(modelId,SCENE));
-    line[FAV_DIGIT]='5';CHECK(!favoriteSave(modelId,SCENE));
-    line[FAV_DIGIT]='4';
+    line[FAV_DIGIT]='0';CHECK(favoriteSave(modelId,SCENE) && simulatedDamaged[FAV_DIGIT]=='0');
+    line[FAV_DIGIT]='5';CHECK(favoriteSave(modelId,SCENE) && simulatedDamaged[FAV_DIGIT]=='5');
     for(size_t n=0;n<=FAV_BYTES+1;n++)if(n!=FAV_BYTES){
         simulatedFavorites[0].len=n;
-        CHECK(favoriteRead(modelId)==RESPONSE && !favoriteSave(modelId,TRAFFIC));
-        CHECK(simulatedFavorites[0].len==n && line[FAV_DIGIT]=='4');
+        CHECK(favoriteRead(modelId)==RESPONSE && simulatedFavorites[0].len==n);
+        CHECK(favoriteSave(modelId,BOOST) && simulatedFavorites[0].len==FAV_BYTES);
     }
-    simulatedFavorites[0].len=FAV_BYTES;
     CHECK(favoriteRead(modelId)==BOOST && favoriteRead(second)==BOOST);
     puts("OK. Perfil favorito por modelo, datos inválidos, lecturas sin escritura y simulación en memoria.");
     return 0;

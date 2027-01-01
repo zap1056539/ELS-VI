@@ -40,10 +40,22 @@ static int legacyFavoriteRead(uint64_t model){
         entry.nFileSizeLow==LEGACY_FAV_BYTES && ReadFile(h,line,LEGACY_FAV_BYTES,&bytes,NULL);
     return CloseHandle(h)&&ok?legacyFavoriteParse(line,bytes,model):PRESET_NONE;
 }
+// Un registro ilegible se conserva con otro nombre. Nunca se reemplaza una copia.
+static bool setAside(const wchar_t *path){
+    wchar_t copy[MAX_PATH];
+    for(int i=1;i<=9;i++){
+        int n=swprintf(copy,COUNT(copy),L"%ls.%d.bak",path,i);
+        if(n<0||n>=MAX_PATH)return false;
+        if(MoveFileExW(path,copy,0))return true;
+        if(GetLastError()!=ERROR_ALREADY_EXISTS)return false;
+    }
+    return false;
+}
 // El mismo identificador de archivo se usa para validar y cambiar un único dígito.
 // Abrir en modo lectura no crea archivos ni carpetas.
-static int favoriteAccess(uint64_t model,int choice){
+static int favoriteOpen(uint64_t model,int choice,bool *damaged){
     bool saveChoice=choice!=PRESET_NONE;
+    *damaged=false;
     if(!model||!guarded()||!dirOK(DATA,saveChoice)||!dirOK(FAV_DIR,saveChoice))return PRESET_NONE;
     wchar_t path[MAX_PATH];
     int k=swprintf(path,COUNT(path),FAV_DIR L"\\Perfil-%016llX.txt",(unsigned long long)model);
@@ -70,20 +82,34 @@ static int favoriteAccess(uint64_t model,int choice){
             FILE_DISPOSITION_INFO discard={TRUE};
             SetFileInformationByHandle(h,FileDispositionInfo,&discard,sizeof discard);
         }
-    }else if(safe && entry.nFileSizeLow==FAV_BYTES && ReadFile(h,line,FAV_BYTES,&bytes,NULL)){
+    }else if(safe && entry.nFileSizeLow!=FAV_BYTES)*damaged=true;
+    else if(safe && ReadFile(h,line,FAV_BYTES,&bytes,NULL)){
         result=favoriteParse(line,bytes,model);
+        *damaged=!result;
         if(saveChoice && result && result!=choice){
             char digit=(char)('0'+choice);
             result=SetFilePointer(h,FAV_DIGIT,NULL,FILE_BEGIN)==FAV_DIGIT &&
                 WriteFile(h,&digit,1,&bytes,NULL) && bytes==1 ? choice : PRESET_NONE;
         }
     }
+    if(*damaged && saveChoice){
+        // Solo se aparta un archivo normal. Los enlaces siguen sin tocarse.
+        CloseHandle(h);
+        *damaged=setAside(path);
+        return PRESET_NONE;
+    }
     return CloseHandle(h)?result:PRESET_NONE;
+}
+static int favoriteAccess(uint64_t model,int choice){
+    bool damaged=false;
+    int result=favoriteOpen(model,choice,&damaged);
+    return choice && damaged ? favoriteOpen(model,choice,&damaged) : result;
 }
 #else
 // El simulador usa el mismo formato sin acceder al sistema de archivos.
 static struct {uint64_t model;size_t len;char line[FAV_BYTES+1];} simulatedFavorites[64];
 static char simulatedLegacyFavorite[LEGACY_FAV_BYTES+1];
+static char simulatedDamaged[FAV_BYTES+1];
 static int legacyFavoriteRead(uint64_t model){
     return legacyFavoriteParse(simulatedLegacyFavorite,strlen(simulatedLegacyFavorite),model);
 }
@@ -97,7 +123,12 @@ static int favoriteAccess(uint64_t model,int choice){
             return choice;
         }
         int old=favoriteParse(simulatedFavorites[i].line,simulatedFavorites[i].len,model);
-        if(!old||!choice||choice==old)return old;
+        if(!old && choice){
+            memcpy(simulatedDamaged,simulatedFavorites[i].line,sizeof simulatedDamaged);
+            simulatedFavorites[i].len=FAV_BYTES;
+            return favoriteLine(simulatedFavorites[i].line,model,choice)?choice:PRESET_NONE;
+        }
+        if(!choice||choice==old)return old;
         simulatedFavorites[i].line[FAV_DIGIT]=(char)('0'+choice);
         return choice;
     }

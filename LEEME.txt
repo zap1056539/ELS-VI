@@ -52,7 +52,8 @@ QUÉ SE GUARDA Y QUÉ HACE 6LS
 Num 1 a 4 guarda el perfil elegido por modelo, tanto con la torreta apagada
 como encendida. Las luces individuales no se guardan con el perfil. Cambiar
 de perfil suelta los extras y aplica la nueva combinación. La preferencia
-es local y se conserva al reiniciar si el archivo se pudo escribir.
+es local y se conserva al reiniciar si el archivo se pudo escribir. Si el
+archivo está dañado, se guarda una copia .bak y se crea uno nuevo.
 
   D:\Tequila\ELSVI\Perfiles\Perfil-<modelo>.txt
 
@@ -218,7 +219,8 @@ que el juego indicó activación y control. «Ya encendida» significa que el
 patrón estaba activo al entrar. «Encendido» muestra el estado de la última
 lectura, por ejemplo después de liberar el perfil. Para guardar una captura
 de cada perfil mientras está en uso, abre Ctrl + F8 y pulsa Fin antes de
-cambiar. El informe automático se escribe al salir si hay cambios.
+cambiar. El informe automático se escribe al salir si hay cambios. Sin
+pruebas se guarda uno por modelo y perfil en cada sesión de juego.
 
 DIAGNÓSTICO Y DESINSTALACIÓN
 

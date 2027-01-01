@@ -54,6 +54,11 @@ static void modules(char *out){
     if(GetModuleHandleW(L"ViceNativeELS.asi"))strcat(out,*out?", ViceNativeELS":"ViceNativeELS");
     if(!*out)strcpy(out,"Sin módulo identificado");
 }
+static bool hasTests(void){
+    if(lab.route!=ROUTE_NONE)return true;
+    for(int i=0;i<N;i++)if(lab.rows[i].test!=NONE)return true;
+    return false;
+}
 #ifndef LL_TEST
 static unsigned long seq;
 static bool dirOK(const wchar_t *path,bool create){
@@ -77,9 +82,7 @@ static bool save(void){
     snprintf(date,sizeof date,"%04d-%02d-%02dT%02d:%02d:%02d",st.wYear,st.wMonth,st.wDay,st.wHour,st.wMinute,st.wSecond);
     int n=report(&lab,date,json,sizeof json);
     bool done=false;
-    bool hasTests=lab.route!=ROUTE_NONE;
-    for(int i=0;i<N;i++)if(lab.rows[i].test!=NONE)hasTests=true;
-    const wchar_t *prefix=hasTests ? L"Patrulla" : lab.lastPreset ? L"Perfil" : L"Lectura";
+    const wchar_t *prefix=hasTests() ? L"Patrulla" : lab.lastPreset ? L"Perfil" : L"Lectura";
     if(n>0 && guarded() && dirOK(DATA,true) && dirOK(FOLDER,true)){
         for(int attempt=0;attempt<10;attempt++){
             wchar_t path[MAX_PATH];
@@ -119,13 +122,27 @@ static void finish(bool cancel){
 static void dropLink(void);
 static bool linked(void);
 static int linkedChoice(void);
+// Cada ciclo de Q termina en leaveCar(). Sin pruebas basta una captura automática
+// por modelo y perfil en cada sesión. Las pruebas y la tecla Fin siempre guardan.
+static void saveOnLeave(void){
+    static struct {uint64_t model;int preset;} saved[64];
+    static unsigned count;
+    if(hasTests()){save();return;}
+    for(unsigned i=0;i<count && i<COUNT(saved);i++)
+        if(saved[i].model==lab.model && saved[i].preset==lab.lastPreset)return;
+    uint64_t model=lab.model;int choice=lab.lastPreset;
+    if(!save())return;
+    saved[count%COUNT(saved)].model=model;
+    saved[count%COUNT(saved)].preset=choice;
+    count++;
+}
 static void leaveCar(void){
     dropLink();
     autoInterrupt();
     endPreset();
     memset(&preset,0,sizeof preset);
     releaseAll();
-    if(lab.dirty && lab.scanned)save();
+    if(lab.dirty && lab.scanned)saveOnLeave();
     memset(&lab,0,sizeof lab);
     lastSpeed=-1;reversing=-1;recheck=0;
 }
